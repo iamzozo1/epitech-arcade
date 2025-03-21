@@ -1,0 +1,42 @@
+/*
+** EPITECH PROJECT, 2025
+** Arcade
+** File description:
+** Error
+*/
+
+#ifndef ERROR_HPP_
+    #define ERROR_HPP_
+
+    #include <exception>
+
+namespace nibbler
+{
+    class MapSizeError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
+    class UpdatePosElementOutofRangeError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
+    class UpdatePosElementForbiddenError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
+    class NoEmptyPositionError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
+    class CollisionWithBodyError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
+} // namespace nibbler
+
+#endif /* !ERROR_HPP_ */
