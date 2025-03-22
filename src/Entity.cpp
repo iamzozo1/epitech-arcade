@@ -15,7 +15,7 @@ namespace arcade
     {
     }
 
-    Entity::Entity(ElementType type, Position pos) : _type(type), _pos(pos), _id(counter++)
+    Entity::Entity(EntityType type, Position pos) : _type(type), _pos(pos), _id(counter++)
     {
     }
 

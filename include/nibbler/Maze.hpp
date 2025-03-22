@@ -24,17 +24,17 @@ namespace nibbler
         Maze(unsigned int height = DEFAULT_MAP_HEIGHT, unsigned int width = DEFAULT_MAP_WIDTH);
 
         // Snake& getSnake() { return *_snake; }
-        void udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::Entity> el);
+        void udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::IEntity> el);
         unsigned int getMapHeight() const { return _height; };
         unsigned int getMapWidth() const { return _width; };
-        std::vector<std::shared_ptr<arcade::Entity>> getElements() const { return _elements; }
+        std::vector<std::shared_ptr<arcade::IEntity>> getElements() const { return _elements; }
         unsigned int getElementIndex(unsigned int elementId) const;
-        std::shared_ptr<arcade::Entity> getElementAtPos(arcade::Position &pos) const;
+        std::shared_ptr<arcade::IEntity> getElementAtPos(arcade::Position &pos) const;
 
         void createFood();
 
     private:
-        std::vector<std::shared_ptr<arcade::Entity>> _elements;
+        std::vector<std::shared_ptr<arcade::IEntity>> _elements;
         unsigned int _height;
         unsigned int _width;
         // std::unique_ptr<Snake> _snake;

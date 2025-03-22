@@ -59,7 +59,7 @@ namespace nibbler
 
         arcade::Position tail = _body.back()->getPosition();
         arcade::Position newPos = getNewPosMap[direction](_body.front());
-        arcade::ElementType previousHeadType = _map->getElementAtPos(newPos)->getType();
+        arcade::EntityType previousHeadType = _map->getElementAtPos(newPos)->getType();
 
         for (auto part : _body)
         {

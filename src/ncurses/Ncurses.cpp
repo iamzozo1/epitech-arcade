@@ -65,30 +65,19 @@ namespace ncurses
         }
     }
 
-    char Ncurses::convertToASCII(const std::shared_ptr<arcade::Entity> &element) const
+    char Ncurses::convertToASCII(const std::shared_ptr<arcade::IEntity> &element) const
     {
-        if (element->getType() == arcade::PLAYER)
-        {
+        if (element->getType() == arcade::PLAYER) {
             return 'o';
-        }
-        else if (element->getType() == arcade::ENEMY)
-        {
+        } else if (element->getType() == arcade::ENEMY) {
             return 'X';
-        }
-        else if (element->getType() == arcade::WALL)
-        {
+        } else if (element->getType() == arcade::WALL) {
             return '#';
-        }
-        else if (element->getType() == arcade::FOOD)
-        {
+        } else if (element->getType() == arcade::FOOD) {
             return '@';
-        }
-        else if (element->getType() == arcade::EMPTY)
-        {
+        } else if (element->getType() == arcade::EMPTY) {
             return ' ';
-        }
-        else
-        {
+        } else {
             return '?';
         }
     }

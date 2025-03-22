@@ -11,7 +11,7 @@
 
 namespace nibbler
 {
-    std::shared_ptr<arcade::Entity> Maze::getElementAtPos(arcade::Position &pos) const
+    std::shared_ptr<arcade::IEntity> Maze::getElementAtPos(arcade::Position &pos) const
     {
         for (auto el : _elements)
         {
@@ -31,16 +31,16 @@ namespace nibbler
         throw ElementNotFoundError();
     }
 
-    void Maze::udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::Entity> el)
+    void Maze::udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::IEntity> el)
     {
         if (pos.y >= _height || _width <= pos.x)
             throw UpdatePosElementOutofRangeError();
         try
         {
-            std::shared_ptr<arcade::Entity> oldPosEl = getElementAtPos(pos);
+            std::shared_ptr<arcade::IEntity> oldPosEl = getElementAtPos(pos);
 
-            // if (oldPosEl->getType() == arcade::WALL)
-            //     throw UpdatePosElementForbiddenError();
+            if (oldPosEl->getType() == arcade::WALL)
+                throw UpdatePosElementForbiddenError();
             _elements.erase(_elements.begin() + getElementIndex(oldPosEl->getId()));
         }
         catch (const NoElementAtPositionError &e)
@@ -52,7 +52,7 @@ namespace nibbler
 
     void Maze::createFood()
     {
-        std::vector<std::shared_ptr<arcade::Entity>> emptyPositions;
+        std::vector<std::shared_ptr<arcade::IEntity>> emptyPositions;
 
         for (auto el : _elements)
         {
@@ -66,7 +66,7 @@ namespace nibbler
         {
             throw NoEmptyPositionError();
         }
-        std::shared_ptr<arcade::Entity> selectedEl = emptyPositions[(std::rand() % emptyPositions.size())];
+        std::shared_ptr<arcade::IEntity> selectedEl = emptyPositions[(std::rand() % emptyPositions.size())];
 
         selectedEl->setSpriteName(FOOD_SPRITE_NAME);
         selectedEl->setType(arcade::FOOD);
