@@ -37,6 +37,16 @@ namespace nibbler
             const char* what() const noexcept override;
     };
 
+    class NoElementAtPositionError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
+    class ElementNotFoundError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
 } // namespace nibbler
 
 #endif /* !ERROR_HPP_ */

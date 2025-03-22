@@ -28,4 +28,12 @@ namespace nibbler
     const char* CollisionWithBodyError::what() const noexcept {
         return "Error: this position is already the snake";
     }
+
+    const char* NoElementAtPositionError::what() const noexcept {
+        return "Error: no element found at this position";
+    }
+
+    const char* ElementNotFoundError::what() const noexcept {
+        return "Error: element not found";
+    }
 } // namespace nibbler

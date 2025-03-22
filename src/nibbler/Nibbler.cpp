@@ -6,7 +6,7 @@
 */
 
 #include <iostream>
-#include "Nibbler.hpp"
+#include "nibbler/Nibbler.hpp"
 
 namespace nibbler
 {
@@ -18,7 +18,7 @@ namespace nibbler
         _clock->start();
     }
 
-    void Nibbler::update(arcade::Keys key = arcade::NO_KEY_PRESSED)
+    void Nibbler::update(arcade::Keys key)
     {
         try {
             if (_clock->getElapsedTimeInMilliSeconds() > 1 / (1000 * BLOCK_PER_SECOND)) {

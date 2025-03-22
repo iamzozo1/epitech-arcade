@@ -9,7 +9,14 @@ CC = g++
 
 CPPFLAGS = -Wall -Wextra -std=c++17
 
-SRC_CODE =
+SRC_CODE = 	src/Core.cpp	\
+			src/DLLoader.cpp	\
+			src/Entity.cpp	\
+			src/Error.cpp	\
+			src/nibbler/Maze.cpp	\
+			src/nibbler/Nibbler.cpp	\
+			src/nibbler/Snake.cpp	\
+			src/ncurses/Ncurses.cpp
 
 SRC =	src/main.cpp	\
 		$(SRC_CODE)
@@ -26,7 +33,7 @@ CPPFLAGS	=	-I include/
 
 LDFLAGS =
 
-LDLIBS	=	-ldl
+LDLIBS	=	-ldl -lncurses
 
 LIBNAME	=
 

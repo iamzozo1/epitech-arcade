@@ -5,7 +5,7 @@
 ** Snake
 */
 
-#include "Snake.hpp"
+#include "nibbler/Snake.hpp"
 
 namespace nibbler
 {
@@ -16,37 +16,68 @@ namespace nibbler
 
         if (mapHeight < MIN_MAP_HEIGHT || mapWidth < MIN_MAP_WIDTH)
             throw MapSizeError();
-        for (unsigned int i = 0; i < DEFAULT_SNAKE_SIZE; i++)
-            _body.push_back({mapWidth / 2 + DEFAULT_SNAKE_SIZE / 2 - i, mapHeight - 1});
+        _map = map;
+        for (int i = 0; i < DEFAULT_SNAKE_SIZE; i++)
+        {
+            std::shared_ptr<arcade::Entity> el = std::make_shared<arcade::Entity>(SNAKE_SPRITE_NAME, (arcade::Position){(int)mapWidth / 2 + DEFAULT_SNAKE_SIZE / 2 - i, (int)mapHeight - 1});
+            _body.push_back(el);
+        }
         _currentDirection = arcade::RIGHT;
         for (auto part : _body)
-            _map->udpatePosElement(part, SNAKE);
-        _map = map;
+            _map->udpatePosElement(part->getPosition(), part);
     }
 
     void Snake::moveSnake(arcade::Keys direction)
     {
         if (direction == arcade::NO_KEY_PRESSED)
             direction = _currentDirection;
-        std::unordered_map<arcade::Keys, std::function<void(Position&)>> updatePosMap = {
-            {arcade::UP, [](Position &pos) { pos.y -= 1; }},
-            {arcade::DOWN, [](Position &pos) { pos.y += 1; }},
-            {arcade::LEFT, [](Position &pos) { pos.x -= 1; }},
-            {arcade::RIGHT, [](Position &pos) { pos.x += 1; }}
-        };
-        Position tail = _body.back();
+        std::unordered_map<arcade::Keys, std::function<arcade::Position(std::shared_ptr<arcade::Entity>)>> getNewPosMap = {
+            {arcade::UP, [](std::shared_ptr<arcade::Entity> elem)
+             {
+                 arcade::Position pos = elem->getPosition();
+                 pos.y -= 1;
+                 return pos;
+             }},
+            {arcade::DOWN, [](std::shared_ptr<arcade::Entity> elem)
+             {
+                 arcade::Position pos = elem->getPosition();
+                 pos.y += 1;
+                 return pos;
+             }},
+            {arcade::LEFT, [](std::shared_ptr<arcade::Entity> elem)
+             {
+                 arcade::Position pos = elem->getPosition();
+                 pos.x -= 1;
+                 return pos;
+             }},
+            {arcade::RIGHT, [](std::shared_ptr<arcade::Entity> elem)
+             {
+                 arcade::Position pos = elem->getPosition();
+                 pos.x += 1;
+                 return pos;
+             }}};
+
+        arcade::Position tail = _body.back()->getPosition();
+        arcade::Position newPos = getNewPosMap[direction](_body.front());
+        arcade::ElementType previousHeadType = _map->getElementAtPos(newPos)->getType();
 
         for (auto part : _body)
-            updatePosMap[direction](part);
-        if (_map->getMapElement(_body.front()) == FOOD) {
-            _map->createFood();
-            _body.push_back(tail);
-        } else {
-            _map->udpatePosElement(tail , EMPTY);
+        {
+            arcade::Position newPos = getNewPosMap[direction](part);
+            part->setPosition(newPos);
         }
-        _map->udpatePosElement(_body.front(), SNAKE);
+        if (previousHeadType == arcade::FOOD)
+        {
+            _map->createFood();
+            auto newPart = std::make_shared<arcade::Entity>(SNAKE_SPRITE_NAME, tail);
+            newPart->setType(arcade::PLAYER);
+            newPart->setPosition(tail);
+            _body.push_back(newPart);
+        }
+        //  else {
+        // _map->udpatePosElement(tail, arcade::EMPTY);
+        // }
+        // _map->udpatePosElement(_body.front(), SNAKE);
         _currentDirection = direction;
-
     }
 } // namespace nibbler
-

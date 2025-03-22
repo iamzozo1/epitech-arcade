@@ -15,13 +15,16 @@ namespace arcade
         DOWN,
         RIGHT,
         LEFT,
-        NO_KEY_PRESSED
+        NO_KEY_PRESSED,
+        QUIT,
+        MENU,
+        MAIN_ACTION,
+        SECONDARY_ACTION
     };
 
     class Core {
         public:
-            Core();
-            ~Core();
+            void run();
 
         protected:
         private:

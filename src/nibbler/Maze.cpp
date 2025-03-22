@@ -5,60 +5,87 @@
 ** Maze
 */
 
-#include "Maze.hpp"
+#include "nibbler/Maze.hpp"
 #include <cstdlib>
+#include <iostream>
 
-namespace nibbler {
-
-    void Maze::udpatePosElement(Position &pos, MapElements el)
+namespace nibbler
+{
+    std::shared_ptr<arcade::Entity> Maze::getElementAtPos(arcade::Position &pos) const
     {
-        if (pos.y > _map.size() || _map[0].size() < pos.x)
+        for (auto el : _elements)
+        {
+            if (el->isAtPosition(pos))
+                return el;
+        }
+        throw NoElementAtPositionError();
+    }
+
+    unsigned int Maze::getElementIndex(unsigned int elementId) const
+    {
+        for (unsigned int i = 0; i < _elements.size(); i++)
+        {
+            if (_elements[i]->getId() == elementId)
+                return i;
+        }
+        throw ElementNotFoundError();
+    }
+
+    void Maze::udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::Entity> el)
+    {
+        if (pos.y >= _height || _width <= pos.x)
             throw UpdatePosElementOutofRangeError();
-        if (_map[pos.y][pos.x] == WALL)
-            throw UpdatePosElementForbiddenError();
-        _map[pos.y][pos.x] = el;
+        try
+        {
+            std::shared_ptr<arcade::Entity> oldPosEl = getElementAtPos(pos);
+
+            // if (oldPosEl->getType() == arcade::WALL)
+            //     throw UpdatePosElementForbiddenError();
+            _elements.erase(_elements.begin() + getElementIndex(oldPosEl->getId()));
+        }
+        catch (const NoElementAtPositionError &e)
+        {
+            std::cerr << e.what() << std::endl;
+        }
+        el->setPosition(pos);
     }
 
     void Maze::createFood()
     {
-        std::vector<Position> emptyPositions;
+        std::vector<std::shared_ptr<arcade::Entity>> emptyPositions;
 
-        for (unsigned int y = 0; y < _map.size(); y++) {
-            for (unsigned int x = 0; x < _map[y].size(); x++) {
-                if (_map[y][x] == EMPTY) {
-                    emptyPositions.push_back({x, y});
-                }
+        for (auto el : _elements)
+        {
+            if (el->getType() == arcade::EMPTY)
+            {
+                emptyPositions.push_back(el);
             }
         }
 
-        if (emptyPositions.empty()) {
+        if (emptyPositions.empty())
+        {
             throw NoEmptyPositionError();
         }
-        udpatePosElement(emptyPositions[(std::rand() % emptyPositions.size())], FOOD);
+        std::shared_ptr<arcade::Entity> selectedEl = emptyPositions[(std::rand() % emptyPositions.size())];
+
+        selectedEl->setSpriteName(FOOD_SPRITE_NAME);
+        selectedEl->setType(arcade::FOOD);
     }
 
-    Maze::Maze()
+    Maze::Maze(unsigned int height, unsigned int width) : _height(height), _width(width)
     {
-        std::vector<MapElements> newLine;
-
-        auto addElement = [&](unsigned int size, MapElements element) {
-            std::vector<MapElements> newLine;
-
-            for (unsigned int width = 0; width < size; width++) {
-                newLine.push_back(element);
-            }
-            return newLine;
-        };
-
-        _map.push_back(addElement(DEFAULT_MAP_WIDTH, WALL));
-        for (unsigned int height = 1; height < DEFAULT_MAP_HEIGHT - 1; height++) {
-            newLine = addElement(DEFAULT_MAP_WIDTH - 1, EMPTY);
-            newLine[0] = WALL;
-            newLine.push_back(WALL);
-            _map.push_back(newLine);
+        for (int i = 0; i < (int)width; i++)
+        {
+            _elements.push_back(std::make_shared<arcade::Entity>(arcade::WALL, (arcade::Position){i, 0}));
+            _elements.push_back(std::make_shared<arcade::Entity>(arcade::WALL, (arcade::Position){i, (int)height - 1}));
         }
-        _map.push_back(addElement(DEFAULT_MAP_WIDTH, WALL));
-
+        for (int y = 1; y < (int)height - 1; y++)
+        {
+            _elements.push_back(std::make_shared<arcade::Entity>(arcade::WALL, (arcade::Position){0, y}));
+            _elements.push_back(std::make_shared<arcade::Entity>(arcade::WALL, (arcade::Position){(int)width - 1, y}));
+            for (int x = 1; x < (int)width - 1; x++)
+                _elements.push_back(std::make_shared<arcade::Entity>(arcade::EMPTY, (arcade::Position){x, y}));
+        }
         // _snake = std::make_unique<Snake>(_map);
     }
 

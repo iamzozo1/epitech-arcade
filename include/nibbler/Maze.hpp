@@ -6,40 +6,38 @@
 */
 
 #ifndef MAZE_HPP_
-    #define MAZE_HPP_
+#define MAZE_HPP_
 
-    #include <memory>
-    #include <vector>
-    #include "mapElements.hpp"
-    #include "Error.hpp"
+#include <memory>
+#include <vector>
+#include "Entity.hpp"
+#include "Error.hpp"
 
-    #define DEFAULT_MAP_WIDTH 10
-    #define DEFAULT_MAP_HEIGHT 14
+#define DEFAULT_MAP_WIDTH 10
+#define DEFAULT_MAP_HEIGHT 14
 
 namespace nibbler
 {
-    struct Position
+    class Maze
     {
-        unsigned int x;
-        unsigned int y;
-    };
+    public:
+        Maze(unsigned int height = DEFAULT_MAP_HEIGHT, unsigned int width = DEFAULT_MAP_WIDTH);
 
-    class Maze {
-        public:
-            Maze();
+        // Snake& getSnake() { return *_snake; }
+        void udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::Entity> el);
+        unsigned int getMapHeight() const { return _height; };
+        unsigned int getMapWidth() const { return _width; };
+        std::vector<std::shared_ptr<arcade::Entity>> getElements() const { return _elements; }
+        unsigned int getElementIndex(unsigned int elementId) const;
+        std::shared_ptr<arcade::Entity> getElementAtPos(arcade::Position &pos) const;
 
-            // Snake& getSnake() { return *_snake; }
-            MapElements getMapElement(Position pos) const { return _map[pos.y][pos.x]; };
-            void udpatePosElement(Position &pos, MapElements el);
-            unsigned int getMapHeight() const { _map.size(); };
-            unsigned int getMapWidth() const { _map[0].size(); };
-            std::vector<std::vector<MapElements>> getMap() const { return _map; }
-            void createFood();
+        void createFood();
 
-        private:
-            std::vector<std::vector<MapElements>> _map;
-            // std::unique_ptr<Snake> _snake;
-
+    private:
+        std::vector<std::shared_ptr<arcade::Entity>> _elements;
+        unsigned int _height;
+        unsigned int _width;
+        // std::unique_ptr<Snake> _snake;
     };
 
 } // namespace nibbler
