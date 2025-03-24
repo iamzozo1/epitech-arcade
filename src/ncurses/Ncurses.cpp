@@ -5,6 +5,8 @@
 ** Ncurses
 */
 
+#include <unordered_map>
+#include <iostream>
 #include "ncurses/Ncurses.hpp"
 
 namespace ncurses
@@ -21,75 +23,67 @@ namespace ncurses
 
     Ncurses::~Ncurses()
     {
-        delwin(_window.get());
         endwin();
+        delwin(_window.get());
     }
 
-    arcade::Keys Ncurses::pollEvents()
+    std::vector<arcade::Keys> Ncurses::pollEvents()
     {
+        std::vector<arcade::Keys> keys;
         int ch = getch();
 
-        switch (ch)
-        {
-        case KEY_UP:
-            return arcade::Keys::UP;
-        case KEY_DOWN:
-            return arcade::Keys::DOWN;
-        case KEY_LEFT:
-            return arcade::Keys::LEFT;
-        case KEY_RIGHT:
-            return arcade::Keys::RIGHT;
-        case 'q':
-            return arcade::Keys::QUIT;
-        case 27:
-            return arcade::Keys::QUIT;
-        case ' ':
-            return arcade::Keys::MAIN_ACTION;
-        case '\n':
-            return arcade::Keys::MAIN_ACTION;
-        case KEY_MOUSE:
-            MEVENT event;
-            if (getmouse(&event) == OK)
-            {
-                if (event.bstate & BUTTON1_CLICKED)
+        switch (ch) {
+            case KEY_UP:
+                keys.push_back(arcade::Keys::UP);
+                break;
+            case KEY_DOWN:
+                keys.push_back(arcade::Keys::DOWN);
+                break;
+            case KEY_LEFT:
+                keys.push_back(arcade::Keys::LEFT);
+                break;
+            case KEY_RIGHT:
+                keys.push_back(arcade::Keys::RIGHT);
+                break;
+            case 'q':
+                keys.push_back(arcade::Keys::QUIT);
+                break;
+            case 27:
+                keys.push_back(arcade::Keys::QUIT);
+                break;
+            case ' ':
+                keys.push_back(arcade::Keys::SECONDARY_ACTION);
+                break;
+            case '\n':
+                keys.push_back(arcade::Keys::MAIN_ACTION);
+                break;
+            case KEY_MOUSE:
+                MEVENT event;
+                if (getmouse(&event) == OK)
                 {
-                    return arcade::Keys::MAIN_ACTION;
+                    if (event.bstate & BUTTON1_CLICKED) {
+                        keys.push_back(arcade::Keys::MAIN_ACTION);
+                        break;
+                    }
+                    if (event.bstate & BUTTON3_CLICKED) {
+                        keys.push_back(arcade::Keys::SECONDARY_ACTION);
+                        break;
+                    }
                 }
-                if (event.bstate & BUTTON3_CLICKED)
-                {
-                    return arcade::Keys::SECONDARY_ACTION;
-                }
-            }
-        default:
-            return arcade::Keys::NO_KEY_PRESSED;
+            default:
+                break;
         }
-    }
-
-    char Ncurses::convertToASCII(const std::shared_ptr<arcade::IEntity> &element) const
-    {
-        if (element->getType() == arcade::PLAYER) {
-            return 'o';
-        } else if (element->getType() == arcade::ENEMY) {
-            return 'X';
-        } else if (element->getType() == arcade::WALL) {
-            return '#';
-        } else if (element->getType() == arcade::FOOD) {
-            return '@';
-        } else if (element->getType() == arcade::EMPTY) {
-            return ' ';
-        } else {
-            return '?';
-        }
+        return keys;
     }
 
     void Ncurses::display()
     {
         clear();
-        for (const auto &element : _map)
-        {
-            char displayChar = convertToASCII(element);
-            mvaddch(element->getPosition().y, element->getPosition().x, displayChar);
+        std::cout << "displaying map" << std::endl;
+        for (const auto &element : _map) {
+            mvaddch(element->pos->y, element->pos->x, element->asciiDisplay);
         }
+        std::cout << "before refreshing" << std::endl;
         refresh();
     }
 

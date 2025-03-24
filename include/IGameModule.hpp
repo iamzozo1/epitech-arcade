@@ -10,7 +10,7 @@
 
     #include <vector>
     #include <memory>
-    #include "IEntity.hpp"
+    #include "entity.hpp"
     #include "keys.hpp"
     #include "Clock.hpp"
 
@@ -20,13 +20,10 @@ namespace arcade
         public:
             virtual ~IGameModule() = default;
 
-            virtual std::vector<std::shared_ptr<arcade::IEntity>> getMap() const = 0;
-            virtual unsigned int getPoints() const = 0;
-            virtual arcade::Clock& getClock() const = 0; //pas sûr que ce soit necesaire
-            virtual int getLifeNb() const = 0;
+            virtual std::vector<std::shared_ptr<arcade::entity_t>> getMap() const = 0;
             virtual std::string getName() const = 0;
 
-            virtual void update(arcade::Keys key = arcade::NO_KEY_PRESSED) = 0;
+            virtual void update(std::vector<arcade::Keys> keys) = 0;
 
         protected:
         private:

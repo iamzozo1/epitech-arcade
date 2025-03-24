@@ -6,19 +6,15 @@
 */
 
 #ifndef SNAKE_HPP_
-#define SNAKE_HPP_
+    #define SNAKE_HPP_
 
-#include <vector>
-#include <functional>
-#include <memory>
-#include "Core.hpp"
-#include "Maze.hpp"
-#include "Error.hpp"
-#include "Entity.hpp"
-
-#define DEFAULT_SNAKE_SIZE 4
-#define MIN_MAP_HEIGHT 4
-#define MIN_MAP_WIDTH 7
+    #include <vector>
+    #include <functional>
+    #include <memory>
+    #include "Core.hpp"
+    #include "Maze.hpp"
+    #include "Error.hpp"
+    #include "entity.hpp"
 
 namespace nibbler
 {
@@ -28,14 +24,14 @@ namespace nibbler
         Snake(std::shared_ptr<Maze> map);
         ~Snake() = default;
 
-        arcade::Position getHeadPos() const { return _body.front()->getPosition(); }
+        arcade::Position getHeadPos() const { return *_body.front()->pos; }
         unsigned int getSize() const { return _body.size(); }
 
         void moveSnake(arcade::Keys _direction);
 
     private:
         std::shared_ptr<Maze> _map;
-        std::vector<std::shared_ptr<arcade::Entity>> _body;
+        std::vector<std::shared_ptr<arcade::entity_t>> _body;
         arcade::Keys _currentDirection;
     };
 

@@ -19,7 +19,8 @@ namespace arcade
         QUIT,
         MENU,
         MAIN_ACTION,
-        SECONDARY_ACTION
+        SECONDARY_ACTION,
+        SPACE,
     };
 
 } // namespace arcade

@@ -11,7 +11,7 @@ CPPFLAGS = -Wall -Wextra -std=c++17
 
 SRC_CODE = 	src/Core.cpp	\
 			src/DLLoader.cpp	\
-			src/Entity.cpp	\
+			src/entity.cpp	\
 			src/Error.cpp	\
 			src/nibbler/Maze.cpp	\
 			src/nibbler/Nibbler.cpp	\
@@ -73,11 +73,11 @@ fclean:	clean
 
 re:	fclean all
 
-valgrind: CFLAGS += -g3
+valgrind: CPPFLAGS += -g3
 valgrind: re
 
 asan:	CC	=	clang -fsanitize=address
-asan:	CFLAGS += -g3
+asan:	CPPFLAGS += -g3
 asan:	re
 
 gdb: valgrind

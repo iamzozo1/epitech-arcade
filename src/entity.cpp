@@ -1,0 +1,26 @@
+/*
+** EPITECH PROJECT, 2025
+** Arcade
+** File description:
+** entity
+*/
+
+#include "entity.hpp"
+
+namespace arcade
+{
+    int entity_t::counter = 1;
+
+    entity_t initEntity(std::string assetName, char asciiDisplay, Position &pos)
+    {
+        entity_t e = {0};
+
+        e.assetName = assetName;
+        e.asciiDisplay = asciiDisplay;
+        e.pos = std::make_shared<Position>(pos);
+        e.id = entity_t::counter;
+        entity_t::counter++;
+
+        return e;
+    }
+} // namespace arcade

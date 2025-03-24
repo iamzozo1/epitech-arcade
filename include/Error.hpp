@@ -10,7 +10,7 @@
 
     #include <exception>
 
-namespace nibbler
+namespace arcade
 {
     class MapSizeError : public std::exception {
         public:

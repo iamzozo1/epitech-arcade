@@ -6,8 +6,8 @@
 */
 
 #ifndef CLOCK_HPP_
-#define CLOCK_HPP_
-#include <chrono>
+    #define CLOCK_HPP_
+    #include <chrono>
 
 namespace arcade
 {

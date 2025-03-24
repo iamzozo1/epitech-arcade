@@ -7,7 +7,7 @@
 
 #include "Error.hpp"
 
-namespace nibbler
+namespace arcade
 {
     const char* MapSizeError::what() const noexcept {
         return "Error: invalid map size";
