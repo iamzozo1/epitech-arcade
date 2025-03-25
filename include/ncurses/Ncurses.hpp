@@ -12,9 +12,15 @@
     #include <memory>
     #include "IDisplayModule.hpp"
     #include "Core.hpp"
+    #include "Clock.hpp"
     #include "entity.hpp"
 
-    #define PLAYER_ASSETS "player"
+    #define UNKNOWN_ASCII_DIPSLAY '?'
+    #define HALF_TURN 180
+    #define FULL_TURN 360
+    #define QUARTER_TURN 90
+
+    #define MILLISECONDS_BETWEEN_DISPLAY 33
 
 namespace ncurses
 {
@@ -33,8 +39,9 @@ namespace ncurses
     private:
         std::vector<std::shared_ptr<arcade::entity_t>> _map;
         std::unique_ptr<WINDOW> _window;
+        std::unique_ptr<arcade::Clock> _clock;
 
-        char convertToASCII(const std::shared_ptr<arcade::entity_t> element) const;
+        char getAsciiToDisplay(const std::shared_ptr<arcade::entity_t> element) const;
     };
 } // namespace ncurses
 

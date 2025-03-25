@@ -18,13 +18,16 @@ namespace ncurses
         noecho();
         keypad(stdscr, TRUE);
         curs_set(0);
+        nodelay(stdscr, TRUE);
         _window.reset(newwin(0, 0, 0, 0));
+        _clock = std::make_unique<arcade::Clock>();
+        _clock->start();
     }
 
     Ncurses::~Ncurses()
     {
+        delwin(_window.release());
         endwin();
-        delwin(_window.get());
     }
 
     std::vector<arcade::Keys> Ncurses::pollEvents()
@@ -76,15 +79,33 @@ namespace ncurses
         return keys;
     }
 
+    char Ncurses::getAsciiToDisplay(const std::shared_ptr<arcade::entity_t> element) const
+    {
+        std::vector<char> asciiChars = element->asciiDisplay;
+        int rotation = std::abs(element->rotation) % FULL_TURN;
+
+        if (asciiChars.empty())
+            return UNKNOWN_ASCII_DIPSLAY;
+        if (asciiChars.size() == 1)
+            return asciiChars[0];
+        if (asciiChars.size() == 2) {
+            if (rotation > QUARTER_TURN && rotation < FULL_TURN / 3)
+                return asciiChars[1];
+            return asciiChars[0];
+        }
+        return asciiChars[rotation / QUARTER_TURN];
+    }
+
     void Ncurses::display()
     {
-        clear();
-        std::cout << "displaying map" << std::endl;
-        for (const auto &element : _map) {
-            mvaddch(element->pos->y, element->pos->x, element->asciiDisplay);
+        if (_clock->getElapsedTimeInMilliSeconds() > MILLISECONDS_BETWEEN_DISPLAY) {
+            clear();
+            for (const auto &element : _map) {
+                mvaddch(element->pos->y, element->pos->x, getAsciiToDisplay(element));
+            }
+            refresh();
+            _clock->restart();
         }
-        std::cout << "before refreshing" << std::endl;
-        refresh();
     }
 
 } // namespace ncurses

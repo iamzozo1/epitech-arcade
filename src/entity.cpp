@@ -11,7 +11,7 @@ namespace arcade
 {
     int entity_t::counter = 1;
 
-    entity_t initEntity(std::string assetName, char asciiDisplay, Position &pos)
+    entity_t initEntity(std::string assetName, std::vector<char> asciiDisplay, Position &pos)
     {
         entity_t e = {0};
 

@@ -6,9 +6,10 @@
 */
 
 #ifndef IENTITY_HPP_
-#define IENTITY_HPP_
-#include <string>
-#include <memory>
+    #define IENTITY_HPP_
+    #include <string>
+    #include <memory>
+    #include <vector>
 
 namespace arcade
 {
@@ -30,10 +31,10 @@ namespace arcade
         unsigned int points;
         int life;
         int rotation;
-        char asciiDisplay; //have vector of chars to handle rotation in ncurse ?
+        std::vector<char> asciiDisplay;
     } entity_t;
 
-    entity_t initEntity(std::string assetName, char asciiDisplay, Position &pos);
+    entity_t initEntity(std::string assetName, std::vector<char> asciiDisplay, Position &pos);
 } // namespace nibbler
 
 #endif /* !ENTITY_HPP_ */

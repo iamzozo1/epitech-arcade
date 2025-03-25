@@ -64,20 +64,25 @@ namespace nibbler
     }
 
     Maze::Maze(unsigned int height, unsigned int width) : _height(height), _width(width)
-{
-    for (int i = 0; i < (int)width; i++) {
-        arcade::Position pos1 = {i, 0};
-        arcade::Position pos2 = {i, (int)height - 1};
-        _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos1)));
-        _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos2)));
+    {
+        for (int i = 0; i < (int)width; i++) {
+            arcade::Position pos1 = {i, 0};
+            arcade::Position pos2 = {i, (int)height - 1};
+            _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos1)));
+            _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos2)));
+        }
+
+        for (int y = 1; y < (int)height - 1; y++) {
+            arcade::Position pos1 = {0, y};
+            arcade::Position pos2 = {(int)width - 1, y};
+            _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos1)));
+            _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos2)));
+        }
     }
 
-    for (int y = 1; y < (int)height - 1; y++) {
-        arcade::Position pos1 = {0, y};
-        arcade::Position pos2 = {(int)width - 1, y};
-        _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos1)));
-        _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos2)));
+    void Maze::addElement(std::shared_ptr<arcade::entity_t> e)
+    {
+        _elements.push_back(e);
     }
-}
 
 } // namespace nibbler

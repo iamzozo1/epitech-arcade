@@ -20,10 +20,10 @@
     #define DEFAULT_MAP_WIDTH 10
     #define DEFAULT_MAP_HEIGHT 14
 
-    #define ASCII_BODY_DISPLAY 'S'
-    #define ASCII_HEAD_DISPLAY 'H'
-    #define ASCII_WALL_DISPLAY '#'
-    #define ASCII_EMPTY_DISPLAY ' '
+    #define ASCII_BODY_DISPLAY {'-', '|'}
+    #define ASCII_HEAD_DISPLAY {'H'}
+    #define ASCII_WALL_DISPLAY {'#'}
+    #define ASCII_EMPTY_DISPLAY {' '}
 
     #define SNAKE_HEAD_SPRITE "nibbler/snake_head.png"
     #define SNAKE_BODY_SPRITE "nibbler/snake_body.png"
@@ -46,6 +46,7 @@ namespace nibbler
         std::shared_ptr<arcade::entity_t> getElementAtPos(arcade::Position &pos) const;
 
         void createFood();
+        void addElement(std::shared_ptr<arcade::entity_t> e);
 
     private:
         std::vector<std::shared_ptr<arcade::entity_t>> _elements;

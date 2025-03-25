@@ -31,7 +31,7 @@ namespace nibbler
         }
         _currentDirection = arcade::RIGHT;
         for (auto part : _body) {
-            map->udpatePosElement(*part->pos, part);
+            map->addElement(part);
         }
         _map = map;
     }

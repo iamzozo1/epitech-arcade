@@ -33,7 +33,8 @@ namespace arcade
             }
 
             double getElapsedTimeInMilliSeconds() const {
-                std::chrono::duration<double, std::milli> elapsed_milliseconds = end_time - start_time;
+                auto current_time = _clockRunning ? std::chrono::system_clock::now() : end_time;
+                std::chrono::duration<double, std::milli> elapsed_milliseconds = current_time - start_time;
                 return elapsed_milliseconds.count();
             }
 

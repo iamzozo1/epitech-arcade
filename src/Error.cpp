@@ -36,4 +36,8 @@ namespace arcade
     const char* ElementNotFoundError::what() const noexcept {
         return "Error: element not found";
     }
+
+    const char* NoAsciiCharToDisplayError::what() const noexcept {
+        return "Error: element does not have any ascii char defined to be displayed";
+    }
 } // namespace nibbler

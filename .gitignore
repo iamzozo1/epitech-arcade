@@ -1,3 +1,6 @@
 *.o
 arcade
 vgcore*
+test
+nibbler
+ncurses
