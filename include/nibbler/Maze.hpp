@@ -52,6 +52,7 @@ namespace nibbler
 
         void createFood();
         void addElement(std::shared_ptr<arcade::entity_t> e);
+        bool moveIsPossible(arcade::Position &pos, std::shared_ptr<arcade::entity_t> el, bool bodyBlocking = false);
 
         void createGameOverMap();
 

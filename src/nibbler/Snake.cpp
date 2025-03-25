@@ -39,50 +39,80 @@ namespace nibbler
     void Snake::moveSnake(arcade::Keys direction)
     {
         bool ateFood = false;
+        bool defaultDirection = direction == arcade::NO_KEY_PRESSED;
+        std::vector<arcade::Keys> randomDirectionHorizontalDefault = {arcade::UP, arcade::DOWN};
+        std::vector<arcade::Keys> randomDirectionVerticalDefault = {arcade::LEFT, arcade::RIGHT};
 
-        if (direction == arcade::NO_KEY_PRESSED)
+        if (defaultDirection)
             direction = _currentDirection;
+
         std::unordered_map<arcade::Keys, std::function<arcade::Position(std::shared_ptr<arcade::entity_t>)>> getNewPosMap = {
             {arcade::UP, [](std::shared_ptr<arcade::entity_t> elem)
-             {
-                 arcade::Position pos = *elem->pos;
-                 pos.y -= 1;
-                 return pos;
-             }},
+            {
+                arcade::Position pos = *elem->pos;
+                pos.y -= 1;
+                return pos;
+            }},
             {arcade::DOWN, [](std::shared_ptr<arcade::entity_t> elem)
-             {
-                 arcade::Position pos = *elem->pos;
-                 pos.y += 1;
-                 return pos;
-             }},
+            {
+                arcade::Position pos = *elem->pos;
+                pos.y += 1;
+                return pos;
+            }},
             {arcade::LEFT, [](std::shared_ptr<arcade::entity_t> elem)
-             {
-                 arcade::Position pos = *elem->pos;
-                 pos.x -= 1;
-                 return pos;
-             }},
+            {
+                arcade::Position pos = *elem->pos;
+                pos.x -= 1;
+                return pos;
+            }},
             {arcade::RIGHT, [](std::shared_ptr<arcade::entity_t> elem)
-             {
-                 arcade::Position pos = *elem->pos;
-                 pos.x += 1;
-                 return pos;
-             }}};
+            {
+                arcade::Position pos = *elem->pos;
+                pos.x += 1;
+                return pos;
+            }}};
 
         arcade::Position tail = *_body.back()->pos;
         arcade::Position newPos = getNewPosMap[direction](_body.front());
 
+        if (!_map->moveIsPossible(newPos, _body[0])) {
+            if (!defaultDirection)
+                return;
+
+            std::vector<arcade::Keys> possibleDirections;
+            if (_currentDirection == arcade::RIGHT || _currentDirection == arcade::LEFT) {
+                for (auto dir : randomDirectionVerticalDefault) {
+                    arcade::Position altPos = getNewPosMap[dir](_body.front());
+                    if (_map->moveIsPossible(altPos, _body[0], true))
+                        possibleDirections.push_back(dir);
+                }
+            } else if (_currentDirection == arcade::UP || _currentDirection == arcade::DOWN) {
+                for (auto dir : randomDirectionHorizontalDefault) {
+                    arcade::Position altPos = getNewPosMap[dir](_body.front());
+                    if (_map->moveIsPossible(altPos, _body[0], true))
+                        possibleDirections.push_back(dir);
+                }
+            }
+
+            if (possibleDirections.size() == 1) {
+                direction = possibleDirections[0];
+                newPos = getNewPosMap[direction](_body.front());
+            } else {
+                return;
+            }
+        }
+
         try {
             arcade::entity_t oldEntity = *_map->getElementAtPos(newPos);
-
             ateFood = (oldEntity.assetName == FOOD_SPRITE);
         } catch (const arcade::NoElementAtPositionError& e) {
-            //no food at old place
+            // No food at the new position
         }
 
         for (unsigned int i = _body.size() - 1; i > 0; i--) {
             try {
                 _map->udpatePosElement(*_body[i - 1]->pos, _body[i]);
-                if (_body[i]->pos->x == _body[i]->pos->x) {
+                if (_body[i]->pos->x == _body[i - 1]->pos->x) {
                     _body[i]->rotation = VERTICAL_MOVE_ROTATION;
                 } else {
                     _body[i]->rotation = HORIZONTAL_MOVE_ROTATION;
@@ -90,10 +120,17 @@ namespace nibbler
             } catch (const arcade::CollisionWithBodyError& e) {
                 throw arcade::CollisionWithBodyError();
             } catch (const std::exception& e) {
-                // unable to move
+                // Unable to move
             }
         }
-        _map->udpatePosElement(newPos, _body[0], true);
+
+        try {
+            _map->udpatePosElement(newPos, _body[0], true);
+        } catch (const arcade::CollisionWithBodyError& e) {
+            throw arcade::CollisionWithBodyError();
+        } catch (const std::exception& e) {
+            // Unable to move
+        }
 
         if (ateFood) {
             _map->createFood();
@@ -101,6 +138,7 @@ namespace nibbler
             _body.push_back(newPart);
             _map->addElement(newPart);
         }
+
         _currentDirection = direction;
     }
 } // namespace nibbler

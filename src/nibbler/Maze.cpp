@@ -31,6 +31,23 @@ namespace nibbler
         throw arcade::ElementNotFoundError();
     }
 
+    bool Maze::moveIsPossible(arcade::Position &pos, std::shared_ptr<arcade::entity_t> el, bool bodyBlocking)
+    {
+        if (pos.y >= _height || pos.y < 0 || _width <= pos.x || _width < 0)
+            return false;
+        try {
+            std::shared_ptr<arcade::entity_t> oldPosEl = getElementAtPos(pos);
+
+            if (oldPosEl->assetName.compare(WALL_SPRITE) == 0)
+                return false;
+            if (bodyBlocking && (oldPosEl->assetName.compare(SNAKE_BODY_SPRITE) == 0 || oldPosEl->assetName.compare(SNAKE_HEAD_SPRITE) == 0))
+                return false;
+        } catch (const arcade::NoElementAtPositionError &e) {
+            return true;
+        }
+        return true;
+    }
+
     void Maze::udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::entity_t> el, bool eraseOldElement)
     {
         if (pos.y >= _height || pos.y < 0 || _width <= pos.x || _width < 0)

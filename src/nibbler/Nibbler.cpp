@@ -25,7 +25,7 @@ namespace nibbler
 
     void Nibbler::update(std::vector<arcade::Keys> keys)
     {
-        if (keys.empty())
+        if (keys.empty() && _gameOver)
             return;
         if (_gameOver) {
             for (auto key : keys) {
@@ -37,9 +37,13 @@ namespace nibbler
             }
         }
         try {
-            if (_clock->getElapsedTimeInMilliSeconds() > 1 / (1000 * BLOCK_PER_SECOND)) {
+            if (!keys.empty()) {
                 for (auto key : keys)
                     _snake->moveSnake(key);
+                _clock->restart();
+            } else if (_clock->getElapsedTimeInMilliSeconds() > (1000 / BLOCK_PER_SECOND)) {
+                _snake->moveSnake(arcade::NO_KEY_PRESSED);
+                _clock->restart();
             }
         } catch (const arcade::CollisionWithBodyError& e) {
             _gameOver = true;
@@ -55,6 +59,7 @@ namespace nibbler
         try {
             _map = std::make_shared<Maze>();
             _snake = std::make_unique<Snake>(_map);
+            _clock->restart();
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }
