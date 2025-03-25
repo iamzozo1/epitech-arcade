@@ -9,6 +9,7 @@
 
 #include "ncurses/Ncurses.hpp"
 #include "nibbler/Nibbler.hpp"
+#include "minesweeper/Minesweeper.hpp"
 #include <iostream>
 
 namespace arcade
@@ -20,15 +21,16 @@ namespace arcade
 
         std::shared_ptr<IDisplayModule> graphLib = std::make_shared<ncurses::Ncurses>();
         std::shared_ptr<IGameModule> game = std::make_shared<nibbler::Nibbler>();
+        std::shared_ptr<IGameModule> game2 = std::make_shared<minesweeper::Minesweeper>();
 
         bool isRunning = true;
 
         while (isRunning) {
             std::vector<arcade::Keys> keys = graphLib->pollEvents();
 
-            game->update(keys);
+            game2->update(keys);
 
-            graphLib->setMap(game->getMap());
+            graphLib->setMap(game2->getMap());
             graphLib->display();
 
             for (auto key : keys) {

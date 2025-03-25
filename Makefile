@@ -16,6 +16,7 @@ SRC_CODE = 	src/Core.cpp	\
 			src/nibbler/Maze.cpp	\
 			src/nibbler/Nibbler.cpp	\
 			src/nibbler/Snake.cpp	\
+			src/minesweeper/minesweeper.cpp	\
 			src/ncurses/Ncurses.cpp
 
 SRC =	src/main.cpp	\

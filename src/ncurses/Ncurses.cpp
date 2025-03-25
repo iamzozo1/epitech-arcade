@@ -19,6 +19,10 @@ namespace ncurses
         keypad(stdscr, TRUE);
         curs_set(0);
         nodelay(stdscr, TRUE);
+
+        // Enable mouse events
+        mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
+
         _window.reset(newwin(0, 0, 0, 0));
         _clock = std::make_unique<arcade::Clock>();
         _clock->start();
@@ -73,6 +77,7 @@ namespace ncurses
                         break;
                     }
                 }
+                break;
             default:
                 break;
         }
