@@ -38,6 +38,8 @@ namespace nibbler
 
     void Snake::moveSnake(arcade::Keys direction)
     {
+        bool ateFood = false;
+
         if (direction == arcade::NO_KEY_PRESSED)
             direction = _currentDirection;
         std::unordered_map<arcade::Keys, std::function<arcade::Position(std::shared_ptr<arcade::entity_t>)>> getNewPosMap = {
@@ -68,17 +70,36 @@ namespace nibbler
 
         arcade::Position tail = *_body.back()->pos;
         arcade::Position newPos = getNewPosMap[direction](_body.front());
-        arcade::entity_t oldEntity = *_map->getElementAtPos(newPos);
 
-        for (auto part : _body) {
-            arcade::Position newPos = getNewPosMap[direction](part);
-            part->pos->x = newPos.x;
-            part->pos->y = newPos.y;
+        try {
+            arcade::entity_t oldEntity = *_map->getElementAtPos(newPos);
+
+            ateFood = (oldEntity.assetName == FOOD_SPRITE);
+        } catch (const arcade::NoElementAtPositionError& e) {
+            //no food at old place
         }
-        if (oldEntity.assetName == FOOD_SPRITE) {
+
+        for (unsigned int i = _body.size() - 1; i > 0; i--) {
+            try {
+                _map->udpatePosElement(*_body[i - 1]->pos, _body[i]);
+                if (_body[i]->pos->x == _body[i]->pos->x) {
+                    _body[i]->rotation = VERTICAL_MOVE_ROTATION;
+                } else {
+                    _body[i]->rotation = HORIZONTAL_MOVE_ROTATION;
+                }
+            } catch (const arcade::CollisionWithBodyError& e) {
+                throw arcade::CollisionWithBodyError();
+            } catch (const std::exception& e) {
+                // unable to move
+            }
+        }
+        _map->udpatePosElement(newPos, _body[0], true);
+
+        if (ateFood) {
             _map->createFood();
             std::shared_ptr<arcade::entity_t> newPart = std::make_shared<arcade::entity_t>(arcade::initEntity(SNAKE_BODY_SPRITE, ASCII_BODY_DISPLAY, tail));
             _body.push_back(newPart);
+            _map->addElement(newPart);
         }
         _currentDirection = direction;
     }

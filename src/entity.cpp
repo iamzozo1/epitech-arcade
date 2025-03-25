@@ -19,6 +19,7 @@ namespace arcade
         e.asciiDisplay = asciiDisplay;
         e.pos = std::make_shared<Position>(pos);
         e.id = entity_t::counter;
+        e.opacity = 100;
         entity_t::counter++;
 
         return e;

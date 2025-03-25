@@ -19,11 +19,16 @@
     #define MIN_MAP_WIDTH 7
     #define DEFAULT_MAP_WIDTH 10
     #define DEFAULT_MAP_HEIGHT 14
+    #define GAME_OVER_MAP_HEIGHT 10
+    #define GAME_OVER_MAP_WIDTH 25
 
     #define ASCII_BODY_DISPLAY {'-', '|'}
     #define ASCII_HEAD_DISPLAY {'H'}
     #define ASCII_WALL_DISPLAY {'#'}
     #define ASCII_EMPTY_DISPLAY {' '}
+    #define ASCII_FOOD_DISPLAY {'@'}
+
+    #define GAME_OVER_TEXT "Game Over"
 
     #define SNAKE_HEAD_SPRITE "nibbler/snake_head.png"
     #define SNAKE_BODY_SPRITE "nibbler/snake_body.png"
@@ -38,7 +43,7 @@ namespace nibbler
     public:
         Maze(unsigned int height = DEFAULT_MAP_HEIGHT, unsigned int width = DEFAULT_MAP_WIDTH);
 
-        void udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::entity_t> el);
+        void udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::entity_t> el, bool eraseOldElement = false);
         unsigned int getMapHeight() const { return _height; };
         unsigned int getMapWidth() const { return _width; };
         std::vector<std::shared_ptr<arcade::entity_t>> getElements() const { return _elements; }
@@ -48,7 +53,11 @@ namespace nibbler
         void createFood();
         void addElement(std::shared_ptr<arcade::entity_t> e);
 
+        void createGameOverMap();
+
     private:
+        void createMapBorder(unsigned int height, unsigned int witdth);
+
         std::vector<std::shared_ptr<arcade::entity_t>> _elements;
         unsigned int _height;
         unsigned int _width;

@@ -101,7 +101,13 @@ namespace ncurses
         if (_clock->getElapsedTimeInMilliSeconds() > MILLISECONDS_BETWEEN_DISPLAY) {
             clear();
             for (const auto &element : _map) {
-                mvaddch(element->pos->y, element->pos->x, getAsciiToDisplay(element));
+                if (element->opacity == 0)
+                    continue;
+                if (!element->text.empty()) {
+                    mvprintw(element->pos->y, element->pos->x, "%s", element->text.c_str());
+                } else {
+                    mvaddch(element->pos->y, element->pos->x, getAsciiToDisplay(element));
+                }
             }
             refresh();
             _clock->restart();

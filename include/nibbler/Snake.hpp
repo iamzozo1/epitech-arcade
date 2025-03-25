@@ -16,6 +16,9 @@
     #include "Error.hpp"
     #include "entity.hpp"
 
+    #define VERTICAL_MOVE_ROTATION 90
+    #define HORIZONTAL_MOVE_ROTATION 90
+
 namespace nibbler
 {
     class Snake

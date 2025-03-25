@@ -8,6 +8,7 @@
 #include "nibbler/Maze.hpp"
 #include <cstdlib>
 #include <iostream>
+#include <cstring>
 
 namespace nibbler
 {
@@ -30,16 +31,19 @@ namespace nibbler
         throw arcade::ElementNotFoundError();
     }
 
-    void Maze::udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::entity_t> el)
+    void Maze::udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::entity_t> el, bool eraseOldElement)
     {
         if (pos.y >= _height || pos.y < 0 || _width <= pos.x || _width < 0)
             throw arcade::UpdatePosElementOutofRangeError();
         try {
             std::shared_ptr<arcade::entity_t> oldPosEl = getElementAtPos(pos);
 
+            if (eraseOldElement && (oldPosEl->assetName.compare(SNAKE_BODY_SPRITE) == 0 || oldPosEl->assetName.compare(SNAKE_HEAD_SPRITE) == 0))
+                throw arcade::CollisionWithBodyError();
             if (oldPosEl->assetName.compare(WALL_SPRITE) == 0)
-            throw arcade::UpdatePosElementForbiddenError();
-            _elements.erase(_elements.begin() + getElementIndex(oldPosEl->id));
+                throw arcade::UpdatePosElementForbiddenError();
+            if (eraseOldElement)
+                _elements.erase(_elements.begin() + getElementIndex(oldPosEl->id));
         } catch (const arcade::NoElementAtPositionError &e) {
             // Do nothing
         }
@@ -61,9 +65,16 @@ namespace nibbler
             if (!foundEmptySpot)
                 pos = (arcade::Position){std::rand() % ((int)_width - 2), std::rand() % ((int)_height - 2)};
         }
+        addElement(std::make_shared<arcade::entity_t>(initEntity(FOOD_SPRITE, ASCII_FOOD_DISPLAY, pos)));
     }
 
     Maze::Maze(unsigned int height, unsigned int width) : _height(height), _width(width)
+    {
+        createMapBorder(height, width);
+        createFood();
+    }
+
+    void Maze::createMapBorder(unsigned int height, unsigned int width)
     {
         for (int i = 0; i < (int)width; i++) {
             arcade::Position pos1 = {i, 0};
@@ -78,11 +89,24 @@ namespace nibbler
             _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos1)));
             _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos2)));
         }
+        _height = height;
+        _width = width;
     }
 
     void Maze::addElement(std::shared_ptr<arcade::entity_t> e)
     {
         _elements.push_back(e);
+    }
+
+    void Maze::createGameOverMap(void)
+    {
+        arcade::Position p = {GAME_OVER_MAP_WIDTH / 2 - std::strlen(GAME_OVER_TEXT) / 2, GAME_OVER_MAP_HEIGHT / 2};
+        arcade::entity_t e = arcade::initEntity("", {}, p);
+
+        _elements.clear();
+        createMapBorder(GAME_OVER_MAP_HEIGHT, GAME_OVER_MAP_WIDTH);
+        e.text = GAME_OVER_TEXT;
+        addElement(std::make_shared<arcade::entity_t>(e));
     }
 
 } // namespace nibbler

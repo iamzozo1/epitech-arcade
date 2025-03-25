@@ -29,10 +29,13 @@ namespace nibbler
         void update(std::vector<arcade::Keys> key);
 
     private:
+        void retsartGame();
+
         std::unique_ptr<Snake> _snake;
         std::shared_ptr<Maze> _map;
         std::unique_ptr<arcade::Clock> _clock;
         unsigned int _points;
+        bool _gameOver;
     };
 } // namespace nibbler
 

@@ -12,6 +12,7 @@ namespace nibbler
 {
     Nibbler::Nibbler() : _points(0)
     {
+        srand((unsigned int)(time(nullptr)));
         try {
             _map = std::make_shared<Maze>();
             _snake = std::make_unique<Snake>(_map);
@@ -26,18 +27,37 @@ namespace nibbler
     {
         if (keys.empty())
             return;
+        if (_gameOver) {
+            for (auto key : keys) {
+                if (key == arcade::Keys::MAIN_ACTION || key == arcade::Keys::SPACE) {
+                    _gameOver = false;
+                    retsartGame();
+                    return;
+                }
+            }
+        }
         try {
             if (_clock->getElapsedTimeInMilliSeconds() > 1 / (1000 * BLOCK_PER_SECOND)) {
                 for (auto key : keys)
                     _snake->moveSnake(key);
             }
         } catch (const arcade::CollisionWithBodyError& e) {
-            std::cout << "Snake colliding" << std::endl;
+            _gameOver = true;
+            _map->createGameOverMap();
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }
         _points = _snake->getSize() - DEFAULT_SNAKE_SIZE;
     }
 
+    void Nibbler::retsartGame()
+    {
+        try {
+            _map = std::make_shared<Maze>();
+            _snake = std::make_unique<Snake>(_map);
+        } catch (const std::exception& e) {
+            std::cerr << e.what() << std::endl;
+        }
+    }
 } // namespace nibbler
 
