@@ -30,11 +30,12 @@
 
     #define GAME_OVER_TEXT "Game Over"
 
-    #define SNAKE_HEAD_SPRITE "nibbler/snake_head.png"
-    #define SNAKE_BODY_SPRITE "nibbler/snake_body.png"
-    #define WALL_SPRITE "nibbler/wall.png"
-    #define EMPTY_SPRITE "nibbler/empty.png"
-    #define FOOD_SPRITE "nibbler/food.png"
+    #define SNAKE_HEAD_SPRITE "assets/nibbler/snake-head.png"
+    #define SNAKE_BODY_SPRITE "assets/nibbler/snake-body.png"
+    #define SNAKE_TAIL_SPRITE "assets/nibbler/snake-tail.png"
+    #define WALL_SPRITE "assets/nibbler/wall.png"
+    #define EMPTY_SPRITE "assets/nibbler/empty.png"
+    #define FOOD_SPRITE "assets/nibbler/apple.png"
 
 namespace nibbler
 {

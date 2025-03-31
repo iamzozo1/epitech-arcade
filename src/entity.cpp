@@ -20,6 +20,7 @@ namespace arcade
         e.pos = std::make_shared<Position>(pos);
         e.id = entity_t::counter;
         e.opacity = 100;
+        e.color = 0xFFFFFF;
         entity_t::counter++;
 
         return e;

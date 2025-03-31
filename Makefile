@@ -17,7 +17,9 @@ SRC_CODE = 	src/Core.cpp	\
 			src/nibbler/Nibbler.cpp	\
 			src/nibbler/Snake.cpp	\
 			src/minesweeper/minesweeper.cpp	\
-			src/ncurses/Ncurses.cpp
+			src/ncurses/Ncurses.cpp	\
+			src/sdl2/SDL2.cpp	\
+			src/sdl2/Error.cpp	\
 
 SRC =	src/main.cpp	\
 		$(SRC_CODE)
@@ -34,7 +36,7 @@ CPPFLAGS	=	-I include/
 
 LDFLAGS =
 
-LDLIBS	=	-ldl -lncurses
+LDLIBS	=	-ldl -lncurses -lSDL2 -lSDL2_ttf -lSDL2_image
 
 LIBNAME	=
 

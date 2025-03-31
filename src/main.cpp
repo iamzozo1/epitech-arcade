@@ -6,11 +6,17 @@
 */
 
 #include "Core.hpp"
+#include <exception>
+#include <iostream>
 
 int main() {
 
     arcade::Core c = arcade::Core();
 
-    c.run();
+    try {
+        c.run();
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << std::endl;
+    }
     return 0;
 }
