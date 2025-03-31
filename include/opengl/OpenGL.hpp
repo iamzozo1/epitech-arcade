@@ -17,8 +17,8 @@
     #include "../entity.hpp"
 
     #define CELL_SIZE 32
-    #define WINDOW_WIDTH 800
-    #define WINDOW_HEIGHT 600
+    #define WINDOW_WIDTH 1920
+    #define WINDOW_HEIGHT 1080
     #define MILLISECONDS_BETWEEN_FRAMES 16 // ~60 FPS
 
 namespace opengl
@@ -41,16 +41,21 @@ namespace opengl
         std::unique_ptr<arcade::Clock> _clock;
         std::unordered_map<char, sf::Color> _colorMap;
         std::unique_ptr<sf::Font> _font;
-        
+
+        sf::Vector2i _mapBounds;
+        float _cellSize;
+
         void initColorMap();
         void loadFont();
         void renderEntity(const std::shared_ptr<arcade::entity_t>& entity);
         sf::Color getColor(unsigned int colorCode) const;
+        void calculateMapBounds();
+        void adjustWindowScale();
     };
 } // namespace opengl
 
 extern "C" {
-    opengl::OpenGL* createDisplayInstance();
+    arcade::IDisplayModule* createOpenGLDisplayInstance();
 }
 
 #endif /* !OPENGL_HPP_ */

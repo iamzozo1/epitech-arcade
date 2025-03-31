@@ -64,6 +64,12 @@ namespace ncurses
             case '\n':
                 keys.push_back(arcade::Keys::MAIN_ACTION);
                 break;
+            case 'n':
+                keys.push_back(arcade::Keys::N);
+                break;
+            case 'o':
+                keys.push_back(arcade::Keys::O);
+                break;
             case KEY_MOUSE:
                 MEVENT event;
                 if (getmouse(&event) == OK)
@@ -120,3 +126,10 @@ namespace ncurses
     }
 
 } // namespace ncurses
+
+extern "C" {
+    ncurses::Ncurses* createNcursesDisplayInstance()
+    {
+        return new ncurses::Ncurses();
+    }
+}

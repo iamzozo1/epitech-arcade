@@ -12,24 +12,19 @@ namespace opengl
 {
     OpenGL::OpenGL()
     {
-        // Create SFML window (which uses OpenGL under the hood)
         _window = std::make_unique<sf::RenderWindow>(
             sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
             "Arcade - OpenGL",
             sf::Style::Titlebar | sf::Style::Close
         );
-        
-        // Limit framerate
+
         _window->setFramerateLimit(60);
-        
-        // Initialize clock
+
         _clock = std::make_unique<arcade::Clock>();
         _clock->start();
-        
-        // Initialize color map
+
         initColorMap();
-        
-        // Load font
+
         loadFont();
     }
 
@@ -39,7 +34,7 @@ namespace opengl
             _window->close();
         }
     }
-    
+
     void OpenGL::initColorMap()
     {
         _colorMap = {
@@ -59,13 +54,12 @@ namespace opengl
             {'@', sf::Color(255, 165, 0)},    // Cursor (Orange)
         };
     }
-    
+
     void OpenGL::loadFont()
     {
         _font = std::make_unique<sf::Font>();
         if (!_font->loadFromFile("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")) {
             std::cerr << "Failed to load font, trying fallback..." << std::endl;
-            // Try a different common system font as fallback
             if (!_font->loadFromFile("/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf")) {
                 std::cerr << "Failed to load fallback font" << std::endl;
             }
@@ -75,62 +69,63 @@ namespace opengl
     std::vector<arcade::Keys> OpenGL::pollEvents()
     {
         std::vector<arcade::Keys> keys;
-        sf::Event event;
-        
-        while (_window->pollEvent(event)) {
-            if (event.type == sf::Event::Closed) {
-                keys.push_back(arcade::Keys::QUIT);
-            } else if (event.type == sf::Event::KeyPressed) {
-                switch (event.key.code) {
-                    case sf::Keyboard::Up:
-                        keys.push_back(arcade::Keys::UP);
-                        break;
-                    case sf::Keyboard::Down:
-                        keys.push_back(arcade::Keys::DOWN);
-                        break;
-                    case sf::Keyboard::Left:
-                        keys.push_back(arcade::Keys::LEFT);
-                        break;
-                    case sf::Keyboard::Right:
-                        keys.push_back(arcade::Keys::RIGHT);
-                        break;
-                    case sf::Keyboard::Space:
-                        keys.push_back(arcade::Keys::SECONDARY_ACTION);
-                        break;
-                    case sf::Keyboard::Return:
+
+        // Close window when switching to another display
+        if (_window && _window->isOpen()) {
+            sf::Event event;
+            while (_window->pollEvent(event)) {
+                if (event.type == sf::Event::Closed) {
+                    keys.push_back(arcade::Keys::QUIT);
+                } else if (event.type == sf::Event::KeyPressed) {
+                    switch (event.key.code) {
+                        case sf::Keyboard::Up:
+                            keys.push_back(arcade::Keys::UP);
+                            break;
+                        case sf::Keyboard::Down:
+                            keys.push_back(arcade::Keys::DOWN);
+                            break;
+                        case sf::Keyboard::Left:
+                            keys.push_back(arcade::Keys::LEFT);
+                            break;
+                        case sf::Keyboard::Right:
+                            keys.push_back(arcade::Keys::RIGHT);
+                            break;
+                        case sf::Keyboard::Space:
+                            keys.push_back(arcade::Keys::SECONDARY_ACTION);
+                            break;
+                        case sf::Keyboard::Return:
+                            keys.push_back(arcade::Keys::MAIN_ACTION);
+                            break;
+                        case sf::Keyboard::Escape:
+                        case sf::Keyboard::Q:
+                            keys.push_back(arcade::Keys::QUIT);
+                            break;
+                        case sf::Keyboard::N:
+                            keys.push_back(arcade::Keys::N);
+                            _window->close();
+                            break;
+                        case sf::Keyboard::O:
+                            keys.push_back(arcade::Keys::O);
+                            break;
+                        default:
+                            break;
+                    }
+                } else if (event.type == sf::Event::MouseButtonPressed) {
+                    int gridX = event.mouseButton.x / CELL_SIZE;
+                    int gridY = event.mouseButton.y / CELL_SIZE;
+
+                    if (event.mouseButton.button == sf::Mouse::Left) {
                         keys.push_back(arcade::Keys::MAIN_ACTION);
-                        break;
-                    case sf::Keyboard::Escape:
-                    case sf::Keyboard::Q:
-                        keys.push_back(arcade::Keys::QUIT);
-                        break;
-                    case sf::Keyboard::N:
-                        keys.push_back(arcade::Keys::N);
-                        break;
-                    case sf::Keyboard::O:
-                        keys.push_back(arcade::Keys::O);
-                        break;
-                    default:
-                        break;
-                }
-            } else if (event.type == sf::Event::MouseButtonPressed) {
-                // Convert pixel position to grid coordinates
-                int gridX = event.mouseButton.x / CELL_SIZE;
-                int gridY = event.mouseButton.y / CELL_SIZE;
-                
-                // Update cursor position in game logic
-                // (We would need to pass this to the game, but for now we handle it via keypresses)
-                if (event.mouseButton.button == sf::Mouse::Left) {
-                    keys.push_back(arcade::Keys::MAIN_ACTION);
-                } else if (event.mouseButton.button == sf::Mouse::Right) {
-                    keys.push_back(arcade::Keys::SECONDARY_ACTION);
+                    } else if (event.mouseButton.button == sf::Mouse::Right) {
+                        keys.push_back(arcade::Keys::SECONDARY_ACTION);
+                    }
                 }
             }
         }
-        
+
         return keys;
     }
-    
+
     sf::Color OpenGL::getColor(unsigned int colorCode) const
     {
         switch (colorCode) {
@@ -142,14 +137,12 @@ namespace opengl
             default: return sf::Color::White;
         }
     }
-    
+
     void OpenGL::renderEntity(const std::shared_ptr<arcade::entity_t>& entity)
     {
-        // Position in pixels
         float x = entity->pos->x * CELL_SIZE;
         float y = entity->pos->y * CELL_SIZE;
-        
-        // Check if entity has text to render
+
         if (!entity->text.empty()) {
             sf::Text text;
             text.setFont(*_font);
@@ -160,77 +153,132 @@ namespace opengl
             _window->draw(text);
             return;
         }
-        
-        // Get display character and color
+
         char displayChar = '?';
         if (!entity->asciiDisplay.empty()) {
             displayChar = entity->asciiDisplay[0];
         }
-        
+
         sf::Color color = sf::Color::White;
         if (_colorMap.find(displayChar) != _colorMap.end()) {
             color = _colorMap[displayChar];
         }
-        
-        // Override with entity color if specified
+
         if (entity->color > 0) {
             color = getColor(entity->color);
         }
-        
-        // Draw a colored rectangle for the cell
+
         sf::RectangleShape rect(sf::Vector2f(CELL_SIZE - 1, CELL_SIZE - 1));
         rect.setPosition(x, y);
         rect.setFillColor(color);
-        
-        // Apply opacity
+
         if (entity->opacity < 255) {
             sf::Color rectColor = rect.getFillColor();
             rectColor.a = entity->opacity;
             rect.setFillColor(rectColor);
         }
-        
+
         _window->draw(rect);
-        
-        // Draw the text on top for numbers and symbols
+
         if (displayChar != '#' && displayChar != ' ') {
             sf::Text text;
             text.setFont(*_font);
             text.setString(displayChar);
             text.setCharacterSize(20);
             text.setFillColor(sf::Color::Black);
-            
-            // Center the text in the cell
+
             sf::FloatRect textBounds = text.getLocalBounds();
             text.setPosition(
                 x + (CELL_SIZE - textBounds.width) / 2 - textBounds.left,
                 y + (CELL_SIZE - textBounds.height) / 2 - textBounds.top
             );
-            
+
             _window->draw(text);
         }
     }
 
+    void OpenGL::calculateMapBounds()
+    {
+        _mapBounds = {0, 0};
+        for (const auto& entity : _map) {
+            _mapBounds.x = std::max(_mapBounds.x, entity->pos->x + 1);
+            _mapBounds.y = std::max(_mapBounds.y, entity->pos->y + 1);
+        }
+    }
+
+    void OpenGL::adjustWindowScale()
+    {
+        if (_mapBounds.x == 0 || _mapBounds.y == 0)
+            return;
+
+        float scaleX = static_cast<float>(WINDOW_WIDTH) / _mapBounds.x;
+        float scaleY = static_cast<float>(WINDOW_HEIGHT) / _mapBounds.y;
+        _cellSize = std::min(scaleX, scaleY);
+
+        _cellSize = std::max(_cellSize, 10.0f);
+    }
+
     void OpenGL::display()
     {
+        if (!_window || !_window->isOpen()) {
+            _window = std::make_unique<sf::RenderWindow>(
+                sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
+                "Arcade - OpenGL",
+                sf::Style::Titlebar | sf::Style::Close
+            );
+            _window->setFramerateLimit(60);
+        }
+
         if (_clock->getElapsedTimeInMilliSeconds() > MILLISECONDS_BETWEEN_FRAMES) {
             _window->clear(sf::Color(50, 50, 50));
-            
-            // Draw all entities
+
+            calculateMapBounds();
+            adjustWindowScale();
+
+            float offsetX = (WINDOW_WIDTH - (_mapBounds.x * _cellSize)) / 2;
+            float offsetY = (WINDOW_HEIGHT - (_mapBounds.y * _cellSize)) / 2;
+
             for (const auto& entity : _map) {
                 if (entity->opacity > 0) {
-                    renderEntity(entity);
+                    float x = offsetX + (entity->pos->x * _cellSize);
+                    float y = offsetY + (entity->pos->y * _cellSize);
+
+                    sf::RectangleShape cell(sf::Vector2f(_cellSize - 1, _cellSize - 1));
+                    cell.setPosition(x, y);
+
+                    char displayChar = entity->asciiDisplay.empty() ? '?' : entity->asciiDisplay[0];
+                    sf::Color color = _colorMap.count(displayChar) ? _colorMap[displayChar] : sf::Color::White;
+                    if (entity->color > 0)
+                        color = getColor(entity->color);
+
+                    cell.setFillColor(color);
+                    _window->draw(cell);
+
+                    if (!entity->text.empty() || (displayChar != '#' && displayChar != ' ')) {
+                        sf::Text text;
+                        text.setFont(*_font);
+                        text.setString(entity->text.empty() ? std::string(1, displayChar) : entity->text);
+                        text.setCharacterSize(static_cast<unsigned int>(_cellSize * 0.6f));
+                        text.setFillColor(entity->text.empty() ? sf::Color::Black : color);
+
+                        sf::FloatRect bounds = text.getLocalBounds();
+                        text.setPosition(
+                            x + (_cellSize - bounds.width) / 2 - bounds.left,
+                            y + (_cellSize - bounds.height) / 2 - bounds.top
+                        );
+                        _window->draw(text);
+                    }
                 }
             }
-            
+
             _window->display();
             _clock->restart();
         }
     }
 } // namespace opengl
 
-// Entry point for dynamic loading
 extern "C" {
-    arcade::IDisplayModule* createDisplayInstance()
+    arcade::IDisplayModule* createOpenGLDisplayInstance()
     {
         return new opengl::OpenGL();
     }

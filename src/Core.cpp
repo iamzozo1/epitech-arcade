@@ -6,10 +6,11 @@
 */
 
 #include "Core.hpp"
-
 #include "ncurses/Ncurses.hpp"
+#include "opengl/OpenGL.hpp"
 #include "nibbler/Nibbler.hpp"
 #include "minesweeper/Minesweeper.hpp"
+#include "DLLoader.hpp"
 #include <iostream>
 #include "DLLoader.hpp"
 
@@ -17,37 +18,41 @@ namespace arcade
 {
     void Core::run()
     {
-        // Create DLLoader for display modules
-        DLLoader<IDisplayModule> displayLoader;
-        
-        // Load display modules
-        auto ncurseLib = displayLoader.getInstance("./lib/arcade_ncurses.so");
-        auto openglLib = displayLoader.getInstance("./lib/arcade_opengl.so");
-        
-        // Load game modules
-        std::shared_ptr<IGameModule> game = std::make_shared<nibbler::Nibbler>();
-        std::shared_ptr<IGameModule> game2 = std::make_shared<minesweeper::Minesweeper>();
+        auto ncursesLoader = std::make_unique<DLLoader<IDisplayModule>>("./lib/arcade_ncurses.so");
+        auto openglLoader = std::make_unique<DLLoader<IDisplayModule>>("./lib/arcade_opengl.so");
 
-        // Start with OpenGL as default
-        std::shared_ptr<IDisplayModule> currentDisplay = openglLib;
-        
+        auto ncursesLib = std::shared_ptr<IDisplayModule>(ncursesLoader->getInstance("createNcursesDisplayInstance"));
+        auto openglLib = std::shared_ptr<IDisplayModule>(openglLoader->getInstance("createOpenGLDisplayInstance"));
+
+        auto nibblerGame = std::make_shared<nibbler::Nibbler>();
+        auto minesweeperGame = std::make_shared<minesweeper::Minesweeper>();
+
+        std::shared_ptr<IDisplayModule> currentDisplay = openglLib;  // Changed to OpenGL
+        std::shared_ptr<IGameModule> currentGame = minesweeperGame;
+
         bool isRunning = true;
+
+        std::cout << "Arcade starting with OpenGL display." << std::endl;
+        std::cout << "Press 'n' for Ncurses, 'o' for OpenGL" << std::endl;
 
         while (isRunning) {
             std::vector<arcade::Keys> keys = currentDisplay->pollEvents();
 
-            game2->update(keys);
-            currentDisplay->setMap(game2->getMap());
-            currentDisplay->display();
-
             for (auto key : keys) {
                 if (key == arcade::Keys::QUIT) {
                     isRunning = false;
-                } else if (key == arcade::Keys::N) {
-                    currentDisplay = ncurseLib;
-                } else if (key == arcade::Keys::O) {
+                    break;
+                } else if (key == arcade::Keys::N && currentDisplay != ncursesLib) {
+                    currentDisplay = ncursesLib;
+                } else if (key == arcade::Keys::O && currentDisplay != openglLib) {
                     currentDisplay = openglLib;
                 }
+            }
+
+            if (isRunning) {
+                currentGame->update(keys);
+                currentDisplay->setMap(currentGame->getMap());
+                currentDisplay->display();
             }
         }
     }

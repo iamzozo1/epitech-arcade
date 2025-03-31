@@ -10,18 +10,20 @@ CC = g++
 CPPFLAGS = -Wall -Wextra -std=c++17
 
 SRC_CODE = 	src/Core.cpp	\
-			src/DLLoader.cpp	\
 			src/entity.cpp	\
 			src/Error.cpp	\
 			src/nibbler/Maze.cpp	\
 			src/nibbler/Nibbler.cpp	\
 			src/nibbler/Snake.cpp	\
-			src/minesweeper/minesweeper.cpp	\
-			src/ncurses/Ncurses.cpp
+			src/minesweeper/minesweeper.cpp
+
+LIBS_DIR = lib
+
+NCURSES_SRC = src/ncurses/Ncurses.cpp
+OPENGL_SRC = src/opengl/OpenGL.cpp
 
 SRC =	src/main.cpp	\
 		$(SRC_CODE)
-
 
 UT_SRC	=	tests/unit_tests.cpp	\
 			$(SRC_CODE)
@@ -34,7 +36,7 @@ CPPFLAGS	=	-I include/
 
 LDFLAGS =
 
-LDLIBS	=	-ldl -lncurses
+LDLIBS	=	-ldl
 
 LIBNAME	=
 
@@ -54,16 +56,18 @@ NAME	=	arcade
 
 RM	=	rm -f
 
-OPENGL_SRC = src/opengl/OpenGL.cpp
+all: $(LIBS_DIR) $(NAME) libs
 
-OPENGL_OBJ = $(OPENGL_SRC:.cpp=.o)
+$(LIBS_DIR):
+	mkdir -p $(LIBS_DIR)
 
-OPENGL_NAME = lib/arcade_opengl.so
+libs: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so
 
-SFML_LIBS = -lsfml-graphics -lsfml-window -lsfml-system
+$(LIBS_DIR)/arcade_ncurses.so: $(NCURSES_SRC)
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lncurses
 
-all:	$(NAME) $(OPENGL_NAME)
-	mkdir -p lib
+$(LIBS_DIR)/arcade_opengl.so: $(OPENGL_SRC)
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lsfml-graphics -lsfml-window -lsfml-system
 
 $(NAME):	$(OBJ)
 	$(CC) -o $(NAME) $(OBJ) $(LDFLAGS) $(LDLIBS)
