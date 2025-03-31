@@ -54,14 +54,26 @@ NAME	=	arcade
 
 RM	=	rm -f
 
-all:	$(NAME)
+OPENGL_SRC = src/opengl/OpenGL.cpp
 
-## export LD_LIBRARY_PATH=.
+OPENGL_OBJ = $(OPENGL_SRC:.cpp=.o)
+
+OPENGL_NAME = lib/arcade_opengl.so
+
+SFML_LIBS = -lsfml-graphics -lsfml-window -lsfml-system
+
+all:	$(NAME) $(OPENGL_NAME)
+	mkdir -p lib
+
 $(NAME):	$(OBJ)
 	$(CC) -o $(NAME) $(OBJ) $(LDFLAGS) $(LDLIBS)
 
+$(OPENGL_NAME): $(OPENGL_OBJ)
+	mkdir -p lib
+	$(CC) -shared -o $(OPENGL_NAME) $(OPENGL_OBJ) $(SFML_LIBS)
+
 clean:
-	$(RM) $(OBJ)
+	$(RM) $(OBJ) $(OPENGL_OBJ)
 	$(RM) unit_test-*
 
 fclean:	clean
@@ -71,6 +83,7 @@ fclean:	clean
 	$(RM) $(UT_CLEAN)
 	$(RM) $(UT_BIN)
 	$(RM) $(VAL_CLEAN)
+	$(RM) $(OPENGL_NAME)
 
 re:	fclean all
 
