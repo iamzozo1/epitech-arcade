@@ -78,7 +78,6 @@ namespace nibbler
         if (!_map->moveIsPossible(newPos, _body[0])) {
             if (!defaultDirection)
                 return;
-
             std::vector<arcade::Keys> possibleDirections;
             if (_currentDirection == arcade::RIGHT || _currentDirection == arcade::LEFT) {
                 for (auto dir : randomDirectionVerticalDefault) {
@@ -133,7 +132,6 @@ namespace nibbler
         }
 
         if (ateFood) {
-            _map->createFood();
             std::shared_ptr<arcade::entity_t> newPart = std::make_shared<arcade::entity_t>(arcade::initEntity(SNAKE_BODY_SPRITE, ASCII_BODY_DISPLAY, tail));
             _body.push_back(newPart);
             _map->addElement(newPart);

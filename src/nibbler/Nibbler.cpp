@@ -36,6 +36,9 @@ namespace nibbler
                 }
             }
         }
+        if (_map->levelIsOver() && _gameOver == false) {
+            _map->initMap();
+        }
         try {
             if (!keys.empty()) {
                 for (auto key : keys)

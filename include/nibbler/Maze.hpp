@@ -17,10 +17,12 @@
     #define DEFAULT_SNAKE_SIZE 4
     #define MIN_MAP_HEIGHT 4
     #define MIN_MAP_WIDTH 7
-    #define DEFAULT_MAP_WIDTH 10
+    #define DEFAULT_MAP_WIDTH 14
     #define DEFAULT_MAP_HEIGHT 14
     #define GAME_OVER_MAP_HEIGHT 10
     #define GAME_OVER_MAP_WIDTH 25
+    #define DEFAULT_FOOD_NUMBER 8
+    #define MIN_OBSTACLE_NUMBER 5
 
     #define ASCII_BODY_DISPLAY {'-', '|'}
     #define ASCII_HEAD_DISPLAY {'H'}
@@ -56,6 +58,8 @@ namespace nibbler
         bool moveIsPossible(arcade::Position &pos, std::shared_ptr<arcade::entity_t> el, bool bodyBlocking = false);
 
         void createGameOverMap();
+        bool levelIsOver() const;
+        void initMap();
 
     private:
         void createMapBorder(unsigned int height, unsigned int witdth);

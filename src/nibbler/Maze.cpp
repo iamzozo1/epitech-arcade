@@ -70,25 +70,33 @@ namespace nibbler
 
     void Maze::createFood()
     {
-        bool foundEmptySpot = false;
-        arcade::Position pos = {std::rand() % ((int)_width - 2), std::rand() % ((int)_height - 2)};
+        std::vector<std::pair<int, int>> emptySpots;
 
-        while (!foundEmptySpot) {
-            foundEmptySpot = true;
-            for (auto el : _elements) {
-                if (el->pos->x == pos.x && el->pos->y == pos.y)
-                    foundEmptySpot = false;
+        for (int line = 1; line < (int)_height - 1; line++) {
+            for (int col = 1; col < (int)_width - 1; col++) {
+                bool isOccupied = false;
+                for (auto el : _elements) {
+                    if (el->pos->x == col && el->pos->y == line) {
+                        isOccupied = true;
+                        break;
+                    }
+                }
+                if (!isOccupied) {
+                    emptySpots.emplace_back(col, line);
+                }
             }
-            if (!foundEmptySpot)
-                pos = (arcade::Position){std::rand() % ((int)_width - 2), std::rand() % ((int)_height - 2)};
         }
-        addElement(std::make_shared<arcade::entity_t>(initEntity(FOOD_SPRITE, ASCII_FOOD_DISPLAY, pos)));
+
+        if (!emptySpots.empty()) {
+            auto randomSpot = emptySpots[std::rand() % emptySpots.size()];
+            arcade::Position pos = {randomSpot.first, randomSpot.second};
+            addElement(std::make_shared<arcade::entity_t>(initEntity(FOOD_SPRITE, ASCII_FOOD_DISPLAY, pos)));
+        }
     }
 
     Maze::Maze(unsigned int height, unsigned int width) : _height(height), _width(width)
     {
-        createMapBorder(height, width);
-        createFood();
+        initMap();
     }
 
     void Maze::createMapBorder(unsigned int height, unsigned int width)
@@ -118,12 +126,66 @@ namespace nibbler
     void Maze::createGameOverMap(void)
     {
         arcade::Position p = {GAME_OVER_MAP_WIDTH / 2 - std::strlen(GAME_OVER_TEXT) / 2, GAME_OVER_MAP_HEIGHT / 2};
-        arcade::entity_t e = arcade::initEntity("", {}, p);
+        arcade::entity_t gameOverEntity = arcade::initEntity("", {}, p);
 
         _elements.clear();
         createMapBorder(GAME_OVER_MAP_HEIGHT, GAME_OVER_MAP_WIDTH);
-        e.text = GAME_OVER_TEXT;
-        addElement(std::make_shared<arcade::entity_t>(e));
+        gameOverEntity.text = GAME_OVER_TEXT;
+        addElement(std::make_shared<arcade::entity_t>(gameOverEntity));
+    }
+
+    bool Maze::levelIsOver() const
+    {
+        for (const auto &element : _elements) {
+            if (element->assetName == FOOD_SPRITE)
+                return false;
+        }
+        return true;
+    }
+
+    void Maze::initMap()
+    {
+        int obstacleNb = std::rand() % 3;
+        createMapBorder(_height, _width);
+        for (unsigned int i = 0; i < DEFAULT_FOOD_NUMBER; i++)
+            createFood();
+
+        auto createRotatedObstacle = [this](int x, int y, int rotation) {
+            if (x < 2 || x > _width - 3 || y < 2 || y > _height - 3)
+            return;
+
+            arcade::Position pos = {x, y};
+            _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
+
+            if (rotation == 0) {
+                pos.x++;
+                _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
+                pos.y++;
+            _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
+            } else if (rotation == 90) {
+                pos.y++;
+                _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
+                pos.x--;
+                _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
+            } else if (rotation == 180) {
+                pos.x--;
+                _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
+                pos.y--;
+                _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
+            } else if (rotation == 270) {
+                pos.y--;
+                _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
+                pos.x++;
+                _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
+            }
+        };
+
+        for (int i = 0; i < MIN_OBSTACLE_NUMBER + obstacleNb; i++) {
+            int x = 2 + std::rand() % (_width - 4);
+            int y = 2 + std::rand() % (_height - 4);
+            int rotation = std::rand() % 4 * 90;
+            createRotatedObstacle(x, y, rotation);
+        }
     }
 
 } // namespace nibbler
