@@ -24,6 +24,12 @@
 
 namespace ncurses
 {
+    struct WindowDeleter {
+        void operator()(WINDOW* window) const {
+            if (window) delwin(window);
+        }
+    };
+
     class Ncurses : public arcade::IDisplayModule
     {
     public:
@@ -38,7 +44,7 @@ namespace ncurses
 
     private:
         std::vector<std::shared_ptr<arcade::entity_t>> _map;
-        std::unique_ptr<WINDOW> _window;
+        std::unique_ptr<WINDOW, WindowDeleter> _window;
         std::unique_ptr<arcade::Clock> _clock;
 
         char getAsciiToDisplay(const std::shared_ptr<arcade::entity_t> element) const;

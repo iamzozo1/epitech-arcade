@@ -7,7 +7,7 @@
 
 CC = g++
 
-CPPFLAGS = -Wall -Wextra -std=c++17
+CPPFLAGS = -Wall -Wextra -std=c++17 -fno-gnu-unique -I include/
 
 SRC_CODE = 	src/Core.cpp	\
 			src/entity.cpp	\
@@ -15,7 +15,9 @@ SRC_CODE = 	src/Core.cpp	\
 			src/nibbler/Maze.cpp	\
 			src/nibbler/Nibbler.cpp	\
 			src/nibbler/Snake.cpp	\
-			src/minesweeper/minesweeper.cpp
+			src/minesweeper/minesweeper.cpp \
+			src/ncurses/Ncurses.cpp	\
+			src/menu/Menu.cpp \
 
 LIBS_DIR = lib
 
@@ -36,7 +38,7 @@ CPPFLAGS	=	-I include/
 
 LDFLAGS =
 
-LDLIBS	=	-ldl
+LDLIBS	=	-ldl -lncurses
 
 LIBNAME	=
 

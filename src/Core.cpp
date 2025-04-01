@@ -10,6 +10,7 @@
 #include "opengl/OpenGL.hpp"
 #include "nibbler/Nibbler.hpp"
 #include "minesweeper/Minesweeper.hpp"
+#include "menu/Menu.hpp"
 #include "DLLoader.hpp"
 #include <iostream>
 #include "DLLoader.hpp"
@@ -26,9 +27,10 @@ namespace arcade
 
         auto nibblerGame = std::make_shared<nibbler::Nibbler>();
         auto minesweeperGame = std::make_shared<minesweeper::Minesweeper>();
+        auto menuGame = std::make_shared<Menu::Menu>();
 
         std::shared_ptr<IDisplayModule> currentDisplay = openglLib;  // Changed to OpenGL
-        std::shared_ptr<IGameModule> currentGame = minesweeperGame;
+        std::shared_ptr<IGameModule> currentGame = menuGame;
 
         bool isRunning = true;
 
