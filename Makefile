@@ -10,25 +10,29 @@ CC = g++
 CPPFLAGS = -Wall -Wextra -std=c++17 -fno-gnu-unique -I include/
 
 SRC_CODE = 	src/Core.cpp	\
-			src/entity.cpp	\
-			src/Error.cpp	\
-			src/nibbler/Maze.cpp	\
-			src/nibbler/Nibbler.cpp	\
-			src/nibbler/Snake.cpp	\
-			src/minesweeper/minesweeper.cpp \
-			src/ncurses/Ncurses.cpp	\
-			src/menu/Menu.cpp \
+            src/entity.cpp	\
+            src/Error.cpp	\
+            src/nibbler/Maze.cpp	\
+            src/nibbler/Nibbler.cpp	\
+            src/nibbler/Snake.cpp	\
+            src/minesweeper/minesweeper.cpp \
+            src/ncurses/Ncurses.cpp	\
+            src/menu/Menu.cpp \
 
 LIBS_DIR = lib
+GAMES_DIR = $(LIBS_DIR)/game
 
 NCURSES_SRC = src/ncurses/Ncurses.cpp
 OPENGL_SRC = src/opengl/OpenGL.cpp
 
+NIBBLER_SRC = src/nibbler/Nibbler.cpp src/nibbler/Maze.cpp src/nibbler/Snake.cpp src/entity.cpp src/Error.cpp
+MINESWEEPER_SRC = src/minesweeper/minesweeper.cpp src/entity.cpp src/Error.cpp
+
 SRC =	src/main.cpp	\
-		$(SRC_CODE)
+        $(SRC_CODE)
 
 UT_SRC	=	tests/unit_tests.cpp	\
-			$(SRC_CODE)
+            $(SRC_CODE)
 
 OBJ	=	$(SRC:.cpp=.o)
 
@@ -58,18 +62,27 @@ NAME	=	arcade
 
 RM	=	rm -f
 
-all: $(LIBS_DIR) $(NAME) libs
+all: $(LIBS_DIR) $(GAMES_DIR) $(NAME) libs
 
 $(LIBS_DIR):
 	mkdir -p $(LIBS_DIR)
 
-libs: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so
+$(GAMES_DIR):
+	mkdir -p $(GAMES_DIR)
+
+libs: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so $(GAMES_DIR)/arcade_nibbler.so $(GAMES_DIR)/arcade_minesweeper.so
 
 $(LIBS_DIR)/arcade_ncurses.so: $(NCURSES_SRC)
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lncurses
 
 $(LIBS_DIR)/arcade_opengl.so: $(OPENGL_SRC)
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lsfml-graphics -lsfml-window -lsfml-system
+
+$(GAMES_DIR)/arcade_nibbler.so: $(NIBBLER_SRC)
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
+
+$(GAMES_DIR)/arcade_minesweeper.so: $(MINESWEEPER_SRC)
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
 
 $(NAME):	$(OBJ)
 	$(CC) -o $(NAME) $(OBJ) $(LDFLAGS) $(LDLIBS)
@@ -90,6 +103,8 @@ fclean:	clean
 	$(RM) $(UT_BIN)
 	$(RM) $(VAL_CLEAN)
 	$(RM) $(OPENGL_NAME)
+	$(RM) $(LIBS_DIR)/*.so
+	$(RM) -r $(GAMES_DIR)
 
 re:	fclean all
 
