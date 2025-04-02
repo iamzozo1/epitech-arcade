@@ -107,6 +107,9 @@ namespace opengl
                         case sf::Keyboard::O:
                             keys.push_back(arcade::Keys::O);
                             break;
+                        case sf::Keyboard::M:
+                            keys.push_back(arcade::Keys::M);
+                            break;
                         default:
                             break;
                     }
@@ -153,7 +156,6 @@ namespace opengl
             _window->draw(text);
             return;
         }
-
         char displayChar = '?';
         if (!entity->asciiDisplay.empty()) {
             displayChar = entity->asciiDisplay[0];
@@ -242,31 +244,48 @@ namespace opengl
                 if (entity->opacity > 0) {
                     float x = offsetX + (entity->pos->x * _cellSize);
                     float y = offsetY + (entity->pos->y * _cellSize);
-
-                    sf::RectangleShape cell(sf::Vector2f(_cellSize - 1, _cellSize - 1));
-                    cell.setPosition(x, y);
-
-                    char displayChar = entity->asciiDisplay.empty() ? '?' : entity->asciiDisplay[0];
-                    sf::Color color = _colorMap.count(displayChar) ? _colorMap[displayChar] : sf::Color::White;
-                    if (entity->color > 0)
-                        color = getColor(entity->color);
-
-                    cell.setFillColor(color);
-                    _window->draw(cell);
-
-                    if (!entity->text.empty() || (displayChar != '#' && displayChar != ' ')) {
+        
+                    // Si l'entité a uniquement du texte, ne pas dessiner de rectangle
+                    if (!entity->text.empty() && entity->asciiDisplay.empty()) {
                         sf::Text text;
                         text.setFont(*_font);
-                        text.setString(entity->text.empty() ? std::string(1, displayChar) : entity->text);
+                        text.setString(entity->text);
                         text.setCharacterSize(static_cast<unsigned int>(_cellSize * 0.6f));
-                        text.setFillColor(entity->text.empty() ? sf::Color::Black : color);
-
+                        text.setFillColor(getColor(entity->color));
+                        
                         sf::FloatRect bounds = text.getLocalBounds();
                         text.setPosition(
                             x + (_cellSize - bounds.width) / 2 - bounds.left,
                             y + (_cellSize - bounds.height) / 2 - bounds.top
                         );
                         _window->draw(text);
+                    } else {
+                        // Sinon, dessiner le rectangle et le texte si nécessaire
+                        sf::RectangleShape cell(sf::Vector2f(_cellSize - 1, _cellSize - 1));
+                        cell.setPosition(x, y);
+        
+                        char displayChar = entity->asciiDisplay.empty() ? '?' : entity->asciiDisplay[0];
+                        sf::Color color = _colorMap.count(displayChar) ? _colorMap[displayChar] : sf::Color::White;
+                        if (entity->color > 0)
+                            color = getColor(entity->color);
+        
+                        cell.setFillColor(color);
+                        _window->draw(cell);
+        
+                        if (!entity->text.empty() || (displayChar != '#' && displayChar != ' ')) {
+                            sf::Text text;
+                            text.setFont(*_font);
+                            text.setString(entity->text.empty() ? std::string(1, displayChar) : entity->text);
+                            text.setCharacterSize(static_cast<unsigned int>(_cellSize * 0.6f));
+                            text.setFillColor(entity->text.empty() ? sf::Color::Black : color);
+        
+                            sf::FloatRect bounds = text.getLocalBounds();
+                            text.setPosition(
+                                x + (_cellSize - bounds.width) / 2 - bounds.left,
+                                y + (_cellSize - bounds.height) / 2 - bounds.top
+                            );
+                            _window->draw(text);
+                        }
                     }
                 }
             }

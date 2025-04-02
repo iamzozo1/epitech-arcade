@@ -22,7 +22,8 @@ namespace arcade
         SECONDARY_ACTION,
         SPACE,
         N,
-        O
+        O,
+        M
     };
 
 } // namespace arcade

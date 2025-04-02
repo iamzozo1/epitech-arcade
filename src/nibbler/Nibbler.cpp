@@ -66,3 +66,10 @@ namespace nibbler
     }
 } // namespace nibbler
 
+extern "C" {
+    nibbler::Nibbler* createNibblerGameInstance()
+    {
+        return new nibbler::Nibbler();
+    }
+}
+

@@ -356,7 +356,7 @@ namespace minesweeper
 }
 
 extern "C" {
-    minesweeper::Minesweeper *createGameInstance()
+    minesweeper::Minesweeper *createMinesweeperGameInstance()
     {
         return new minesweeper::Minesweeper();
     }
