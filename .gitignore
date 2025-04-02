@@ -5,3 +5,4 @@ test
 nibbler
 ncurses
 .vscode
+*.so

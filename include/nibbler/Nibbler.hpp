@@ -14,6 +14,8 @@
     #include "IGameModule.hpp"
 
     #define BLOCK_PER_SECOND 1.0
+    #define TIME_PER_LEVEL 30
+    #define POINTS_PER_FRUIT 10
 
 namespace nibbler
 {
@@ -33,7 +35,9 @@ namespace nibbler
 
         std::unique_ptr<Snake> _snake;
         std::shared_ptr<Maze> _map;
-        std::unique_ptr<arcade::Clock> _clock;
+        std::unique_ptr<arcade::Clock> _keyClock;
+        std::unique_ptr<arcade::Clock> _levelClock;
+        std::shared_ptr<arcade::entity_t> _timeEntity;
         unsigned int _points;
         bool _gameOver;
     };

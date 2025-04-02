@@ -12,12 +12,19 @@ namespace nibbler
 {
     Nibbler::Nibbler() : _points(0)
     {
+
         srand((unsigned int)(time(nullptr)));
         try {
             _map = std::make_shared<Maze>();
             _snake = std::make_unique<Snake>(_map);
-            _clock = std::make_unique<arcade::Clock>();
-            _clock->start();
+            _keyClock = std::make_unique<arcade::Clock>();
+            _keyClock->start();
+            _levelClock = std::make_unique<arcade::Clock>();
+            _levelClock->start();
+            arcade::Position timePos = {(int)(_map->getMapWidth()  * 0.7), (int)_map->getMapHeight()};
+            _timeEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, timePos));
+            _timeEntity->text = std::string("Time: ") + std::to_string(TIME_PER_LEVEL);
+            _map->addElement(_timeEntity);
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }
@@ -25,9 +32,12 @@ namespace nibbler
 
     void Nibbler::update(std::vector<arcade::Keys> keys)
     {
+        int sizeBefore = _snake->getSize();
+
+        _timeEntity->text = std::string("Time: ") + std::to_string(TIME_PER_LEVEL -  (int)(_levelClock->getElapsedTimeInMilliSeconds() / 1000));
         if (keys.empty() && _gameOver)
             return;
-        if (_gameOver) {
+        if (_gameOver || _levelClock->getElapsedTimeInMilliSeconds() / 1000 > TIME_PER_LEVEL) {
             for (auto key : keys) {
                 if (key == arcade::Keys::MAIN_ACTION || key == arcade::Keys::SPACE) {
                     _gameOver = false;
@@ -38,15 +48,16 @@ namespace nibbler
         }
         if (_map->levelIsOver() && _gameOver == false) {
             _map->initMap();
+            _levelClock->restart();
         }
         try {
             if (!keys.empty()) {
                 for (auto key : keys)
                     _snake->moveSnake(key);
-                _clock->restart();
-            } else if (_clock->getElapsedTimeInMilliSeconds() > (1000 / BLOCK_PER_SECOND)) {
+                _keyClock->restart();
+            } else if (_keyClock->getElapsedTimeInMilliSeconds() > (1000 / BLOCK_PER_SECOND)) {
                 _snake->moveSnake(arcade::NO_KEY_PRESSED);
-                _clock->restart();
+                _keyClock->restart();
             }
         } catch (const arcade::CollisionWithBodyError& e) {
             _gameOver = true;
@@ -54,7 +65,12 @@ namespace nibbler
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }
-        _points = _snake->getSize() - DEFAULT_SNAKE_SIZE;
+        if (_snake->getSize() > sizeBefore)
+            _points += POINTS_PER_FRUIT;
+        if (_levelClock->getElapsedTimeInMilliSeconds() > TIME_PER_LEVEL * 1000) {
+            _gameOver = true;
+            _map->createGameOverMap();
+        }
     }
 
     void Nibbler::retsartGame()
@@ -62,10 +78,10 @@ namespace nibbler
         try {
             _map = std::make_shared<Maze>();
             _snake = std::make_unique<Snake>(_map);
-            _clock->restart();
+            _keyClock->restart();
+            _levelClock->restart();
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }
     }
 } // namespace nibbler
-
