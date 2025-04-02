@@ -6,10 +6,6 @@
 */
 
 #include "Core.hpp"
-#include "ncurses/Ncurses.hpp"
-#include "opengl/OpenGL.hpp"
-#include "nibbler/Nibbler.hpp"
-#include "minesweeper/Minesweeper.hpp"
 #include "menu/Menu.hpp"
 #include "DLLoader.hpp"
 #include <iostream>
@@ -22,14 +18,14 @@ namespace arcade
     Core::~Core() {}
     void Core::run()
     {
-        auto ncursesLoader = std::make_unique<DLLoader<IDisplayModule>>("./lib/arcade_ncurses.so");
-        auto openglLoader = std::make_unique<DLLoader<IDisplayModule>>("./lib/arcade_opengl.so");
+        // auto ncursesLoader = std::make_unique<DLLoader<IDisplayModule>>("./lib/arcade_ncurses.so");
+        // auto openglLoader = std::make_unique<DLLoader<IDisplayModule>>("./lib/arcade_opengl.so");
 
-        auto ncursesLib = std::shared_ptr<IDisplayModule>(ncursesLoader->getInstance("createNcursesDisplayInstance"));
-        auto openglLib = std::shared_ptr<IDisplayModule>(openglLoader->getInstance("createOpenGLDisplayInstance"));
+        // auto ncursesLib = std::shared_ptr<IDisplayModule>(ncursesLoader->getInstance("createNcursesDisplayInstance"));
+        // auto openglLib = std::shared_ptr<IDisplayModule>(openglLoader->getInstance("createOpenGLDisplayInstance"));
 
-        auto nibblerGame = std::make_shared<nibbler::Nibbler>();
-        auto minesweeperGame = std::make_shared<minesweeper::Minesweeper>();
+        // auto nibblerGame = std::make_shared<nibbler::Nibbler>();
+        // auto minesweeperGame = std::make_shared<minesweeper::Minesweeper>();
         auto menuGame = std::make_shared<Menu::Menu>();
 
         std::shared_ptr<IDisplayModule> currentDisplay = openglLib;
