@@ -14,6 +14,8 @@ namespace arcade
 {
     class Core {
         public:
+            Core() = default;
+            ~Core(); 
             void run();
 
         protected:

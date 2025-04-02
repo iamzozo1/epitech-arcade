@@ -11,7 +11,7 @@
 
 namespace ncurses
 {
-    Ncurses::Ncurses()
+    Ncurses::Ncurses() : _initialized(true)
     {
         initscr();
         cbreak();
@@ -28,10 +28,18 @@ namespace ncurses
     }
 
     Ncurses::~Ncurses()
-    {
-        delwin(_window.release());
-        endwin();
+{
+    try {
+        _map.clear();
+        _window.reset();
+        if (_initialized) {
+            endwin();
+            _initialized = false;
+        }
+    } catch (...) {
+        std::cerr << "Exception caught during Ncurses cleanup" << std::endl;
     }
+}
 
     std::vector<arcade::Keys> Ncurses::pollEvents()
     {
@@ -70,6 +78,9 @@ namespace ncurses
                 break;
             case '\n':
                 keys.push_back(arcade::Keys::MAIN_ACTION);
+                break;
+            case 'm':
+                keys.push_back(arcade::Keys::MENU);
                 break;
             case KEY_MOUSE:
                 MEVENT event;
@@ -127,3 +138,10 @@ namespace ncurses
     }
 
 } // namespace ncurses
+
+extern "C" {
+    ncurses::Ncurses* createNcursesDisplayInstance()
+    {
+        return new ncurses::Ncurses();
+    }
+}

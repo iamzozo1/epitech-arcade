@@ -7,7 +7,7 @@
 
 CC = g++
 
-CPPFLAGS = -Wall -Wextra -std=c++17
+CPPFLAGS = -Wall -Wextra -std=c++17 -fno-gnu-unique -I include/
 
 SRC_CODE = 	src/Core.cpp	\
 			src/DLLoader.cpp	\
@@ -20,13 +20,13 @@ SRC_CODE = 	src/Core.cpp	\
 			src/ncurses/Ncurses.cpp	\
 			src/sdl2/SDL2.cpp	\
 			src/sdl2/Error.cpp	\
+			src/menu/Menu.cpp	\
 
 SRC =	src/main.cpp	\
-		$(SRC_CODE)
-
+        $(SRC_CODE)
 
 UT_SRC	=	tests/unit_tests.cpp	\
-			$(SRC_CODE)
+            $(SRC_CODE)
 
 OBJ	=	$(SRC:.cpp=.o)
 
@@ -56,14 +56,37 @@ NAME	=	arcade
 
 RM	=	rm -f
 
-all:	$(NAME)
+all: $(LIBS_DIR) $(GAMES_DIR) $(NAME) libs
 
-## export LD_LIBRARY_PATH=.
+$(LIBS_DIR):
+	mkdir -p $(LIBS_DIR)
+
+$(GAMES_DIR):
+	mkdir -p $(GAMES_DIR)
+
+libs: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so $(GAMES_DIR)/arcade_nibbler.so $(GAMES_DIR)/arcade_minesweeper.so
+
+$(LIBS_DIR)/arcade_ncurses.so: $(NCURSES_SRC)
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lncurses
+
+$(LIBS_DIR)/arcade_opengl.so: $(OPENGL_SRC)
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lsfml-graphics -lsfml-window -lsfml-system
+
+$(GAMES_DIR)/arcade_nibbler.so: $(NIBBLER_SRC)
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
+
+$(GAMES_DIR)/arcade_minesweeper.so: $(MINESWEEPER_SRC)
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
+
 $(NAME):	$(OBJ)
 	$(CC) -o $(NAME) $(OBJ) $(LDFLAGS) $(LDLIBS)
 
+$(OPENGL_NAME): $(OPENGL_OBJ)
+	mkdir -p lib
+	$(CC) -shared -o $(OPENGL_NAME) $(OPENGL_OBJ) $(SFML_LIBS)
+
 clean:
-	$(RM) $(OBJ)
+	$(RM) $(OBJ) $(OPENGL_OBJ)
 	$(RM) unit_test-*
 
 fclean:	clean
@@ -73,6 +96,9 @@ fclean:	clean
 	$(RM) $(UT_CLEAN)
 	$(RM) $(UT_BIN)
 	$(RM) $(VAL_CLEAN)
+	$(RM) $(OPENGL_NAME)
+	$(RM) $(LIBS_DIR)/*.so
+	$(RM) -r $(GAMES_DIR)
 
 re:	fclean all
 
