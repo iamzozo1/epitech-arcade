@@ -21,10 +21,16 @@ namespace nibbler
             _keyClock->start();
             _levelClock = std::make_unique<arcade::Clock>();
             _levelClock->start();
+
             arcade::Position timePos = {(int)(_map->getMapWidth()  * 0.7), (int)_map->getMapHeight()};
             _timeEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, timePos));
             _timeEntity->text = std::string("Time: ") + std::to_string(TIME_PER_LEVEL);
             _map->addElement(_timeEntity);
+
+            arcade::Position scorePos = {(int)(_map->getMapWidth()  * 0.2), (int)_map->getMapHeight()};
+            _scoreEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, scorePos));
+            _scoreEntity->text = std::string("Score: ") + std::to_string(_points);
+            _map->addElement(_scoreEntity);
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }
@@ -35,6 +41,7 @@ namespace nibbler
         int sizeBefore = _snake->getSize();
 
         _timeEntity->text = std::string("Time: ") + std::to_string(TIME_PER_LEVEL -  (int)(_levelClock->getElapsedTimeInMilliSeconds() / 1000));
+        _scoreEntity->text = std::string("Score: ") + std::to_string(_points);
         if (keys.empty() && _gameOver)
             return;
         if (_gameOver || _levelClock->getElapsedTimeInMilliSeconds() / 1000 > TIME_PER_LEVEL) {
@@ -80,6 +87,9 @@ namespace nibbler
             _snake = std::make_unique<Snake>(_map);
             _keyClock->restart();
             _levelClock->restart();
+            _points = 0;
+            _map->addElement(_timeEntity);
+            _map->addElement(_scoreEntity);
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }

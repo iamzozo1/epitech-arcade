@@ -38,6 +38,7 @@ namespace nibbler
         std::unique_ptr<arcade::Clock> _keyClock;
         std::unique_ptr<arcade::Clock> _levelClock;
         std::shared_ptr<arcade::entity_t> _timeEntity;
+        std::shared_ptr<arcade::entity_t> _scoreEntity;
         unsigned int _points;
         bool _gameOver;
     };
