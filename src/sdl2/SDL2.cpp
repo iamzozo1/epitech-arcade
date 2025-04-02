@@ -227,7 +227,9 @@ namespace sdl
                         throw SDLCreateSpriteTextureError(element->assetName);
                     }
 
-                    if (SDL_RenderCopy(_renderer.get(), texture, nullptr, &rect) < 0) {
+                    double rotation = element->rotation;
+                    SDL_Point center = {rect.w / 2, rect.h / 2};
+                    if (SDL_RenderCopyEx(_renderer.get(), texture, nullptr, &rect, rotation, &center, SDL_FLIP_NONE) < 0) {
                         throw SDLRenderCopyError();
                     }
                     SDL_DestroyTexture(texture);

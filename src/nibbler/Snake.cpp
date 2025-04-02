@@ -110,12 +110,12 @@ namespace nibbler
 
         for (unsigned int i = _body.size() - 1; i > 0; i--) {
             try {
-                _map->udpatePosElement(*_body[i - 1]->pos, _body[i]);
                 if (_body[i]->pos->x == _body[i - 1]->pos->x) {
                     _body[i]->rotation = VERTICAL_MOVE_ROTATION;
                 } else {
                     _body[i]->rotation = HORIZONTAL_MOVE_ROTATION;
                 }
+                _map->udpatePosElement(*_body[i - 1]->pos, _body[i]);
             } catch (const arcade::CollisionWithBodyError& e) {
                 throw arcade::CollisionWithBodyError();
             } catch (const std::exception& e) {

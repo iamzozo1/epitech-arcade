@@ -17,7 +17,7 @@
     #include "entity.hpp"
 
     #define VERTICAL_MOVE_ROTATION 90
-    #define HORIZONTAL_MOVE_ROTATION 90
+    #define HORIZONTAL_MOVE_ROTATION 0
 
 namespace nibbler
 {

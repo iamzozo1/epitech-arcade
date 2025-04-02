@@ -51,6 +51,14 @@ namespace ncurses
             case KEY_RIGHT:
                 keys.push_back(arcade::Keys::RIGHT);
                 break;
+            case 'n':
+                keys.push_back(arcade::Keys::MENU);
+                keys.push_back(arcade::Keys::RIGHT);
+                break;
+            case 'g':
+                keys.push_back(arcade::Keys::MENU);
+                keys.push_back(arcade::Keys::UP);
+                break;
             case 'q':
                 keys.push_back(arcade::Keys::QUIT);
                 break;
