@@ -33,7 +33,34 @@ namespace nibbler
         for (auto part : _body) {
             map->addElement(part);
         }
+        _body.back()->assetName = SNAKE_TAIL_SPRITE;
         _map = map;
+    }
+
+    void setElementRotationFromDirection(std::shared_ptr<arcade::entity_t> el, arcade::Keys direction)
+    {
+        if (direction == arcade::UP) {
+            el->rotation = 0;
+        } else if (direction == arcade::DOWN) {
+            el->rotation = 90 * 2;
+        } else if (direction == arcade::LEFT) {
+            el->rotation = 90 * 3;
+        } else if (direction == arcade::RIGHT) {
+            el->rotation = 90;
+        }
+    }
+
+    arcade::Keys nibbler::Snake::getSnakeTailDirection() const
+    {
+        std::shared_ptr<arcade::Position> tail = _body.back()->pos;
+        std::shared_ptr<arcade::Position> prev = _body[_body.size() - 2]->pos;
+
+        if (tail->x == prev->x) {
+            return (tail->y > prev->y) ? arcade::Keys::DOWN : arcade::Keys::UP;
+        } else if (tail->y == prev->y) {
+            return (tail->x > prev->x) ? arcade::Keys::RIGHT : arcade::Keys::LEFT;
+        }
+        return arcade::NO_KEY_PRESSED;
     }
 
     void Snake::moveSnake(arcade::Keys direction)
@@ -123,8 +150,10 @@ namespace nibbler
             }
         }
 
+        setElementRotationFromDirection(_body.back(), getSnakeTailDirection());
         try {
             _map->udpatePosElement(newPos, _body[0], true);
+            setElementRotationFromDirection(_body[0], direction);
         } catch (const arcade::CollisionWithBodyError& e) {
             throw arcade::CollisionWithBodyError();
         } catch (const std::exception& e) {
@@ -132,7 +161,8 @@ namespace nibbler
         }
 
         if (ateFood) {
-            std::shared_ptr<arcade::entity_t> newPart = std::make_shared<arcade::entity_t>(arcade::initEntity(SNAKE_BODY_SPRITE, ASCII_BODY_DISPLAY, tail));
+            std::shared_ptr<arcade::entity_t> newPart = std::make_shared<arcade::entity_t>(arcade::initEntity(SNAKE_TAIL_SPRITE, ASCII_BODY_DISPLAY, tail));
+            _body.back()->assetName = SNAKE_BODY_SPRITE;
             _body.push_back(newPart);
             _map->addElement(newPart);
         }

@@ -214,15 +214,9 @@ namespace sdl
             if (!element->text.empty()) {
                 renderTextElement(element);
             } else {
+                setRectPosition(&rect, element);
                 if (!element->assetName.empty()) {
-                    SDL_Surface *surface = IMG_Load(element->assetName.c_str());
-                    if (!surface) {
-                        throw SDLSpriteLoadError(element->assetName);
-                    }
-
-                    SDL_Texture *texture = SDL_CreateTextureFromSurface(_renderer.get(), surface);
-                    SDL_FreeSurface(surface);
-
+                    SDL_Texture *texture = IMG_LoadTexture(_renderer.get(), element->assetName.c_str());
                     if (!texture) {
                         throw SDLCreateSpriteTextureError(element->assetName);
                     }
@@ -234,8 +228,6 @@ namespace sdl
                     }
                     SDL_DestroyTexture(texture);
                 }
-                setRectPosition(&rect, element);
-                SDL_RenderFillRect(_renderer.get(), &rect);
             }
         }
         SDL_RenderPresent(_renderer.get());

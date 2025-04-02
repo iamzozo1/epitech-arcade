@@ -33,6 +33,8 @@ namespace nibbler
         void moveSnake(arcade::Keys _direction);
 
     private:
+        void setTailRotation(arcade::entity_t &el, arcade::entity_t &prevEl);
+        arcade::Keys getSnakeTailDirection() const;
         std::shared_ptr<Maze> _map;
         std::vector<std::shared_ptr<arcade::entity_t>> _body;
         arcade::Keys _currentDirection;
