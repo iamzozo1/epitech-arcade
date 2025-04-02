@@ -14,6 +14,8 @@
 #include "DLLoader.hpp"
 #include <iostream>
 #include "DLLoader.hpp"
+#include <thread>
+#include <chrono>
 
 namespace arcade
 {
@@ -94,18 +96,29 @@ namespace arcade
                 }
             }
         }
-        if (currentDisplay) {
-            currentDisplay->setMap({});
+        try {
+            std::cout << "Cleaning up resources..." << std::endl;
+            if (currentDisplay) {
+                currentDisplay->setMap({});
+            }
+            currentGame.reset();
+            gameLoaders.clear();
+            menuGame.reset();
+            minesweeperGame.reset();
+            nibblerGame.reset();
+            currentDisplay.reset();
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            ncursesLib.reset();
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            openglLib.reset();
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            openglLoader.reset();
+            ncursesLoader.reset();
+            std::cout << "Cleanup complete" << std::endl;
+        } catch (const std::exception& e) {
+            std::cerr << "Error during cleanup: " << e.what() << std::endl;
+        } catch (...) {
+            std::cerr << "Unknown error during cleanup" << std::endl;
         }
-        currentGame.reset();
-        gameLoaders.clear();
-        menuGame.reset();
-        minesweeperGame.reset();
-        nibblerGame.reset();
-        currentDisplay.reset();
-        openglLib.reset();
-        ncursesLib.reset();
-        openglLoader.reset();
-        ncursesLoader.reset();
     }
 } // namespace arcade

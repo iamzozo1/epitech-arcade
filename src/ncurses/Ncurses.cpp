@@ -29,12 +29,18 @@ namespace ncurses
     }
 
     Ncurses::~Ncurses()
-    {
+{
+    try {
+        _map.clear();
+        _window.reset();
         if (_initialized) {
             endwin();
             _initialized = false;
         }
+    } catch (...) {
+        std::cerr << "Exception caught during Ncurses cleanup" << std::endl;
     }
+}
 
     std::vector<arcade::Keys> Ncurses::pollEvents()
     {

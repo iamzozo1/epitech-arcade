@@ -29,11 +29,21 @@ namespace opengl
     }
 
     OpenGL::~OpenGL()
-    {
-        if (_window && _window->isOpen()) {
-            _window->close();
+{
+    try {
+        _map.clear();
+        if (_window) {
+            if (_window->isOpen()) {
+                _window->close();
+            }
+            _window.reset();
         }
+        _font.reset();
+        _clock.reset();
+    } catch (...) {
+        std::cerr << "Exception caught during OpenGL cleanup" << std::endl;
     }
+}
 
     void OpenGL::initColorMap()
     {
