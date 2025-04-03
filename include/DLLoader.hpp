@@ -11,6 +11,7 @@
     #include <dlfcn.h>
     #include <stdexcept>
     #include <memory>
+    #include <iostream>
 
 namespace arcade
 {

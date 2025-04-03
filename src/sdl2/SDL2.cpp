@@ -234,3 +234,10 @@ namespace sdl
     }
 } // namespace sdl
 
+
+extern "C" {
+    arcade::IDisplayModule* createSDL2DisplayInstance()
+    {
+        return new sdl::SDL2();
+    }
+}

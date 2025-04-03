@@ -30,6 +30,7 @@ namespace arcade
         // auto minesweeperGame = std::make_shared<minesweeper::Minesweeper>();
         auto menuGame = std::make_shared<Menu::Menu>();
         auto loader = std::make_unique<DLLoader<IDisplayModule>>(defaultGraphLib);
+        std::unique_ptr<DLLoader<IGameModule>> gameLoader = nullptr;
 
         std::shared_ptr<IDisplayModule> currentDisplay(loader->getInstance("createNcursesDisplayInstance"));
         std::shared_ptr<IGameModule> currentGame = menuGame;
@@ -46,13 +47,6 @@ namespace arcade
                     isRunning = false;
                     break;
                 }
-                // } else if (key == arcade::Keys::N && currentDisplay != ncursesLib) {
-                //     currentDisplay = ncursesLib;
-                // } else if (key == arcade::Keys::O && currentDisplay != openglLib) {
-                //     currentDisplay = openglLib;
-                // } else if (key == arcade::Keys::M) {
-                //     currentGame = menuGame;
-                // }
             }
 
             if (isRunning) {
@@ -60,12 +54,13 @@ namespace arcade
                 auto mapEntities = currentGame->getMap();
                 if (currentGame == menuGame && menuReference->isGameSelected()) {
                     std::string selectedGamePath = menuReference->getSelectedGamePath();
+                    std::cout << selectedGamePath << std::endl;
                     if (!std::filesystem::exists(selectedGamePath)) {
                         std::cerr << "Error: Game file does not exist: " << selectedGamePath << std::endl;
                         menuReference->resetGameSelection();
                     } else {
                         try {
-                            auto gameLoader = std::make_unique<DLLoader<IGameModule>>(selectedGamePath);
+                            gameLoader = std::make_unique<DLLoader<IGameModule>>(selectedGamePath);
                             std::string entryPointName;
 
                             if (selectedGamePath.find("nibbler") != std::string::npos) {
@@ -75,10 +70,10 @@ namespace arcade
                             } else {
                                 entryPointName = "createGameInstance";
                             }
-                            std::shared_ptr<IGameModule> gameInstance(gameLoader->getInstance(entryPointName));
-                            auto gameEntities = gameInstance->getMap();
-                            currentGame = gameInstance;
-                            gameLoaders.push_back(std::move(gameLoader));
+                            currentGame = std::shared_ptr<IGameModule>(gameLoader->getInstance(entryPointName));
+                            // auto gameEntities = gameInstance->getMap();
+                            // currentGame = gameInstance;
+                            // gameLoaders.push_back(std::move(gameLoader));
                             menuReference->resetGameSelection();
 
                         } catch (const std::exception& e) {

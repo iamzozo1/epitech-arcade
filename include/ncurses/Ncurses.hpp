@@ -11,9 +11,7 @@
     #include <ncurses.h>
     #include <memory>
     #include "IDisplayModule.hpp"
-    #include "Core.hpp"
     #include "Clock.hpp"
-    #include "entity.hpp"
 
     #define UNKNOWN_ASCII_DIPSLAY '?'
     #define HALF_TURN 180

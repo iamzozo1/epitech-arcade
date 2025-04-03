@@ -17,15 +17,25 @@ SRC_CODE = 	src/Core.cpp	\
 NIBBLER_SRC	=	src/nibbler/Nibbler.cpp	\
 				src/nibbler/Maze.cpp	\
 				src/nibbler/Snake.cpp	\
+				src/entity.cpp	\
+				src/Error.cpp	\
 
 MINESWEEPER_SRC	=	src/minesweeper/minesweeper.cpp	\
+					src/entity.cpp	\
+
 
 NCURSES_SRC	=	src/ncurses/Ncurses.cpp	\
+				src/Error.cpp	\
 
-OPENGL_SRC	=
+
+OPENGL_SRC	=	src/entity.cpp	\
+				src/Error.cpp	\
+				src/opengl/OpenGL.cpp	\
 
 SDL2_SRC	=	src/sdl2/SDL2.cpp	\
 				src/sdl2/Error.cpp	\
+				src/entity.cpp	\
+				src/Error.cpp	\
 
 SRC =	src/main.cpp	\
         $(SRC_CODE)
