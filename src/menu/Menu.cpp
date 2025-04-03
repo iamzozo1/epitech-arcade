@@ -12,16 +12,16 @@
 
 namespace Menu
 {
-    const int TITLE_X = 1;
+    const int TITLE_X = 0;
     const int TITLE_Y = 0;
-    const int TITLE_GAME_LIST_SPACING = 1;
-    const int GAME_LIST_INDENT = 1;
-    const int GAME_LIST_SPACING = 1;
+    const int TITLE_GAME_LIST_SPACING = 0;
+    const int GAME_LIST_INDENT = 0;
+    const int GAME_LIST_SPACING = 0;
 
     const int TITLE_WIDTH = 0;
     const int TITLE_HEIGHT = 1;
     const int GAME_ITEM_HEIGHT = 1;
-    const int MAX_GAME_ITEM_WIDTH = 2;
+    const int MAX_GAME_ITEM_WIDTH = 20;
 
     Menu::Menu() : _selectedIndex(0), _gameSelected(false), _currentSelectedGame("")
     {
@@ -95,9 +95,8 @@ namespace Menu
                 gameEntity->color = 3;
             } else {
                 gameEntity->text = "  " + _gameFiles[i].name;
-                gameEntity->color = 0;
+                gameEntity->color = 7;
             }
-            int itemWidth = std::min(static_cast<int>(_gameFiles[i].name.length() + 2), MAX_GAME_ITEM_WIDTH);
 
             _entities.push_back(gameEntity);
         }
