@@ -68,11 +68,8 @@ namespace opengl
     void OpenGL::loadFont()
     {
         _font = std::make_unique<sf::Font>();
-        if (!_font->loadFromFile("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")) {
+        if (!_font->loadFromFile("assets/fonts/Boldonse-Regular.ttf")) {
             std::cerr << "Failed to load font, trying fallback..." << std::endl;
-            if (!_font->loadFromFile("/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf")) {
-                std::cerr << "Failed to load fallback font" << std::endl;
-            }
         }
     }
 
