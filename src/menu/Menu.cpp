@@ -17,7 +17,7 @@ namespace Menu
     const int TITLE_GAME_LIST_SPACING = 1;
     const int GAME_LIST_INDENT = 1;
     const int GAME_LIST_SPACING = 1;
-    
+
     const int TITLE_WIDTH = 0;     // Taille du texte "ARCADE"
     const int TITLE_HEIGHT = 1;    // Hauteur du titre (une ligne)
     const int GAME_ITEM_HEIGHT = 1; // Hauteur d'un élément du jeu
@@ -25,7 +25,7 @@ namespace Menu
 
     Menu::Menu() : _selectedIndex(0), _gameSelected(false), _currentSelectedGame("")
     {
-        arcade::Position titlePos = {TITLE_X, TITLE_Y}; 
+        arcade::Position titlePos = {TITLE_X, TITLE_Y};
         auto titleEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("title", {}, titlePos));
         titleEntity->text = "ARCADE";
         titleEntity->color = 4;
@@ -38,13 +38,13 @@ namespace Menu
     void Menu::scanAvailableGames()
     {
         _gameFiles.clear();
-        
-        if (!std::filesystem::exists("./lib/game") || !std::filesystem::is_directory("./lib/game")) {
+
+        if (!std::filesystem::exists(GAMES_PATH) || !std::filesystem::is_directory(GAMES_PATH)) {
             std::cerr << "Directory ./lib/game not found or is not a directory" << std::endl;
             return;
         }
-        
-        for (const auto& entry : std::filesystem::directory_iterator("./lib/game")) {
+
+        for (const auto& entry : std::filesystem::directory_iterator(GAMES_PATH)) {
             if (entry.is_regular_file()) {
                 std::string filename = entry.path().filename().string();
                 if (filename.size() > 3 && filename.substr(filename.size() - 3) == ".so") {
@@ -57,11 +57,11 @@ namespace Menu
                     if (extPos != std::string::npos) {
                         gameName = gameName.substr(0, extPos); // Enlever ".so"
                     }
-                    
+
                     if (!gameName.empty()) {
                         gameName[0] = std::toupper(gameName[0]);
                     }
-                    
+
                     _gameFiles.push_back({gameName, entry.path().string()});
                 }
             }
@@ -71,25 +71,25 @@ namespace Menu
     void Menu::updateGameList()
     {
         _entities.erase(
-            std::remove_if(_entities.begin(), _entities.end(), 
-                [](const std::shared_ptr<arcade::entity_t>& entity) { 
-                    return entity->assetName.find("game_") == 0; 
+            std::remove_if(_entities.begin(), _entities.end(),
+                [](const std::shared_ptr<arcade::entity_t>& entity) {
+                    return entity->assetName.find("game_") == 0;
                 }
             ),
             _entities.end()
         );
         int gameListStartY = TITLE_Y + TITLE_HEIGHT + TITLE_GAME_LIST_SPACING;
-        
+
         for (size_t i = 0; i < _gameFiles.size(); ++i) {
             arcade::Position gamePos = {
-                GAME_LIST_INDENT, 
+                GAME_LIST_INDENT,
                 gameListStartY + static_cast<int>(i * (GAME_ITEM_HEIGHT + GAME_LIST_SPACING))
             };
             std::vector<char> gameChars = {};
             auto gameEntity = std::make_shared<arcade::entity_t>(
                 arcade::initEntity("game_" + std::to_string(i), gameChars, gamePos)
             );
-            
+
             if (i == _selectedIndex) {
                 gameEntity->text = "> " + _gameFiles[i].name;
                 gameEntity->color = 3;
@@ -98,10 +98,10 @@ namespace Menu
                 gameEntity->color = 0;
             }
             int itemWidth = std::min(static_cast<int>(_gameFiles[i].name.length() + 2), MAX_GAME_ITEM_WIDTH);
-            
+
             _entities.push_back(gameEntity);
         }
-        
+
         if (_gameFiles.empty()) {
             arcade::Position noGamesPos = {GAME_LIST_INDENT, gameListStartY};
             std::vector<char> noGamesChars = {};
@@ -123,11 +123,11 @@ namespace Menu
     {
         return _entities;
     }
-    
+
     void Menu::update(std::vector<arcade::Keys> keys)
     {
         bool needUpdate = false;
-        
+
         for (auto key : keys) {
             switch (key) {
                 case arcade::Keys::UP:
@@ -155,7 +155,7 @@ namespace Menu
                     break;
             }
         }
-        
+
         if (needUpdate) {
             updateGameList();
         }
@@ -179,7 +179,7 @@ namespace Menu
             _gameSelected = true;
             _currentSelectedGame = _gameFiles[_selectedIndex].path;
         }
-        
+
     }
 }
 

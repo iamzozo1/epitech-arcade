@@ -63,7 +63,7 @@ RM	=	rm -f
 
 LIBS_DIR	=	lib/graphics
 
-LIBS_DIR	=	lib/games
+GAMES_DIR	=	lib/games
 
 all: $(LIBS_DIR) $(GAMES_DIR) $(NAME) libs
 

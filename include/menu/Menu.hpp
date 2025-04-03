@@ -20,6 +20,8 @@
 #include "../Error.hpp"
 #include "../Clock.hpp"
 
+#define GAMES_PATH "./lib/games"
+
 namespace Menu
 {
     struct GameInfo {
@@ -33,19 +35,19 @@ namespace Menu
             std::vector<std::shared_ptr<arcade::entity_t>> getMap() const override;
             std::string getName() const override;
             void update(std::vector<arcade::Keys> keys) override;
-            
+
             bool isGameSelected() const;
             std::string getSelectedGamePath() const;
             void resetGameSelection();
-            
+
         private:
             std::vector<std::shared_ptr<arcade::entity_t>> _entities;
             std::vector<GameInfo> _gameFiles;
             size_t _selectedIndex;
-            
+
             bool _gameSelected;
             std::string _currentSelectedGame;
-            
+
             void scanAvailableGames();
             void updateGameList();
             void loadSelectedGame();

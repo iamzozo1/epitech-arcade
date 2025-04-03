@@ -5,6 +5,7 @@
 ** Core
 */
 
+#include "IDisplayModule.hpp"
 #include "Core.hpp"
 #include "menu/Menu.hpp"
 #include "DLLoader.hpp"
@@ -16,7 +17,8 @@
 namespace arcade
 {
     Core::~Core() {}
-    void Core::run()
+
+    void Core::run(std::string defaultGraphLib)
     {
         // auto ncursesLoader = std::make_unique<DLLoader<IDisplayModule>>("./lib/arcade_ncurses.so");
         // auto openglLoader = std::make_unique<DLLoader<IDisplayModule>>("./lib/arcade_opengl.so");
@@ -27,8 +29,9 @@ namespace arcade
         // auto nibblerGame = std::make_shared<nibbler::Nibbler>();
         // auto minesweeperGame = std::make_shared<minesweeper::Minesweeper>();
         auto menuGame = std::make_shared<Menu::Menu>();
+        auto loader = std::make_unique<DLLoader<IDisplayModule>>(defaultGraphLib);
 
-        std::shared_ptr<IDisplayModule> currentDisplay = openglLib;
+        std::shared_ptr<IDisplayModule> currentDisplay(loader->getInstance("createNcursesDisplayInstance"));
         std::shared_ptr<IGameModule> currentGame = menuGame;
         std::shared_ptr<Menu::Menu> menuReference = menuGame;
         std::vector<std::unique_ptr<DLLoader<IGameModule>>> gameLoaders;
@@ -101,16 +104,7 @@ namespace arcade
             currentGame.reset();
             gameLoaders.clear();
             menuGame.reset();
-            minesweeperGame.reset();
-            nibblerGame.reset();
             currentDisplay.reset();
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            ncursesLib.reset();
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            openglLib.reset();
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            openglLoader.reset();
-            ncursesLoader.reset();
             std::cout << "Cleanup complete" << std::endl;
         } catch (const std::exception& e) {
             std::cerr << "Error during cleanup: " << e.what() << std::endl;
