@@ -9,18 +9,37 @@
     #define CORE_HPP_
 
     #include <string>
+    #include <memory>
+    #include <vector>
     #include "keys.hpp"
+    #include "DLLoader.hpp"
+    #include "IDisplayModule.hpp"
+    #include "IGameModule.hpp"
+    #include "SafeDirectoryLister.hpp"
+    #define NOT_FOUND -1
 
 namespace arcade
 {
     class Core {
         public:
-            Core() = default;
+            Core() : _isRunning(false), _gameLoader(nullptr), _graphicLibLoader(nullptr), _currentDisplay(nullptr), _currentGame(nullptr) {};
             ~Core();
             void run(std::string defaultGraphLib);
 
         protected:
         private:
+            std::vector<std::string> getDirectroyList(std::string dir) const;
+            int getGameIndex(std::string str) const;
+            int getGraphicLibIndex(std::string str) const;
+
+            bool _isRunning;
+            std::vector<std::string> _gamesList;
+            std::vector<std::string> _graphicLibList;
+            std::unique_ptr<DLLoader<IDisplayModule>> _graphicLibLoader;
+            std::unique_ptr<DLLoader<IGameModule>> _gameLoader;
+
+            std::shared_ptr<IDisplayModule> _currentDisplay;
+            std::shared_ptr<IGameModule> _currentGame;
     };
 
 } // namespace arcade

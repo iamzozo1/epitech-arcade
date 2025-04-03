@@ -13,6 +13,7 @@ SRC_CODE = 	src/Core.cpp	\
 			src/entity.cpp	\
 			src/Error.cpp	\
 			src/menu/Menu.cpp	\
+			src/SafeDirectoryLister.cpp	\
 
 NIBBLER_SRC	=	src/nibbler/Nibbler.cpp	\
 				src/nibbler/Maze.cpp	\

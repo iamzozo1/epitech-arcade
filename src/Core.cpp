@@ -5,54 +5,83 @@
 ** Core
 */
 
-#include "IDisplayModule.hpp"
-#include "Core.hpp"
-#include "menu/Menu.hpp"
-#include "DLLoader.hpp"
 #include <iostream>
-#include "DLLoader.hpp"
 #include <thread>
 #include <chrono>
+#include "Core.hpp"
+#include "menu/Menu.hpp"
 
 namespace arcade
 {
     Core::~Core() {}
 
+    std::vector<std::string> Core::getDirectroyList(std::string dirpath) const
+    {
+        SafeDirectoryLister lister;
+        std::vector<std::string> fileList;
+
+        try {
+            lister.open(dirpath, false);
+            while (true) {
+                fileList.push_back(lister.get());
+            }
+        } catch (const NoMoreFileException&) {
+            // End of directory reached
+        } catch (const OpenDirectoryError& e) {
+            std::cerr << "Error opening directory: " << e.what() << std::endl;
+        }
+        return fileList;
+    }
+
+    int Core::getGameIndex(std::string gameName) const
+    {
+        for (size_t i = 0; i < _gamesList.size(); ++i) {
+            if (_gamesList[i] == gameName)
+                return i;
+        }
+        return NOT_FOUND;
+    }
+
+    int Core::getGraphicLibIndex(std::string graphicLibName) const
+    {
+        for (size_t i = 0; i < _graphicLibList.size(); ++i) {
+            if (_graphicLibList[i] == graphicLibName)
+                return i;
+        }
+        return NOT_FOUND;
+    }
+
     void Core::run(std::string defaultGraphLib)
     {
-        // auto ncursesLoader = std::make_unique<DLLoader<IDisplayModule>>("./lib/arcade_ncurses.so");
-        // auto openglLoader = std::make_unique<DLLoader<IDisplayModule>>("./lib/arcade_opengl.so");
+        _gamesList = getDirectroyList(GAMES_PATH);
+        _graphicLibList = getDirectroyList(GRAPHIC_LIBS_PATH);
 
-        // auto ncursesLib = std::shared_ptr<IDisplayModule>(ncursesLoader->getInstance("createNcursesDisplayInstance"));
-        // auto openglLib = std::shared_ptr<IDisplayModule>(openglLoader->getInstance("createOpenGLDisplayInstance"));
+        if (getGraphicLibIndex(defaultGraphLib.substr(defaultGraphLib.find_last_of('/') + 1)) == NOT_FOUND)
+            throw GraphicLibNotFoundError();
 
-        // auto nibblerGame = std::make_shared<nibbler::Nibbler>();
-        // auto minesweeperGame = std::make_shared<minesweeper::Minesweeper>();
+        _graphicLibLoader = std::make_unique<DLLoader<IDisplayModule>>(defaultGraphLib);
         auto menuGame = std::make_shared<Menu::Menu>();
-        auto loader = std::make_unique<DLLoader<IDisplayModule>>(defaultGraphLib);
-        std::unique_ptr<DLLoader<IGameModule>> gameLoader = nullptr;
 
-        std::shared_ptr<IDisplayModule> currentDisplay(loader->getInstance("createNcursesDisplayInstance"));
-        std::shared_ptr<IGameModule> currentGame = menuGame;
+        _currentDisplay = std::shared_ptr<IDisplayModule>(_graphicLibLoader->getInstance("createNcursesDisplayInstance"));
+        _currentGame = menuGame;
         std::shared_ptr<Menu::Menu> menuReference = menuGame;
-        std::vector<std::unique_ptr<DLLoader<IGameModule>>> gameLoaders;
 
-        bool isRunning = true;
+        _isRunning = true;
 
-        while (isRunning) {
-            std::vector<arcade::Keys> keys = currentDisplay->pollEvents();
+        while (_isRunning) {
+            std::vector<arcade::Keys> keys = _currentDisplay->pollEvents();
 
             for (auto key : keys) {
                 if (key == arcade::Keys::QUIT) {
-                    isRunning = false;
+                    _isRunning = false;
                     break;
                 }
             }
 
-            if (isRunning) {
-                currentGame->update(keys);
-                auto mapEntities = currentGame->getMap();
-                if (currentGame == menuGame && menuReference->isGameSelected()) {
+            if (_isRunning) {
+                _currentGame->update(keys);
+                auto mapEntities = _currentGame->getMap();
+                if (_currentGame == menuGame && menuReference->isGameSelected()) {
                     std::string selectedGamePath = menuReference->getSelectedGamePath();
                     std::cout << selectedGamePath << std::endl;
                     if (!std::filesystem::exists(selectedGamePath)) {
@@ -60,7 +89,7 @@ namespace arcade
                         menuReference->resetGameSelection();
                     } else {
                         try {
-                            gameLoader = std::make_unique<DLLoader<IGameModule>>(selectedGamePath);
+                            _gameLoader = std::make_unique<DLLoader<IGameModule>>(selectedGamePath);
                             std::string entryPointName;
 
                             if (selectedGamePath.find("nibbler") != std::string::npos) {
@@ -70,10 +99,7 @@ namespace arcade
                             } else {
                                 entryPointName = "createGameInstance";
                             }
-                            currentGame = std::shared_ptr<IGameModule>(gameLoader->getInstance(entryPointName));
-                            // auto gameEntities = gameInstance->getMap();
-                            // currentGame = gameInstance;
-                            // gameLoaders.push_back(std::move(gameLoader));
+                            _currentGame = std::shared_ptr<IGameModule>(_gameLoader->getInstance(entryPointName));
                             menuReference->resetGameSelection();
 
                         } catch (const std::exception& e) {
@@ -83,28 +109,28 @@ namespace arcade
                     }
                 }
 
-                if (currentDisplay && !currentGame->getMap().empty()) {
-                    currentDisplay->setMap(currentGame->getMap());
-                    currentDisplay->display();
+                if (_currentDisplay && !_currentGame->getMap().empty()) {
+                    _currentDisplay->setMap(_currentGame->getMap());
+                    _currentDisplay->display();
                 } else {
                     std::cerr << "Warning: Cannot display - display module or map is empty" << std::endl;
                 }
             }
         }
-        try {
-            std::cout << "Cleaning up resources..." << std::endl;
-            if (currentDisplay) {
-                currentDisplay->setMap({});
-            }
-            currentGame.reset();
-            gameLoaders.clear();
-            menuGame.reset();
-            currentDisplay.reset();
-            std::cout << "Cleanup complete" << std::endl;
-        } catch (const std::exception& e) {
-            std::cerr << "Error during cleanup: " << e.what() << std::endl;
-        } catch (...) {
-            std::cerr << "Unknown error during cleanup" << std::endl;
-        }
+        // try {
+        //     std::cout << "Cleaning up resources..." << std::endl;
+        //     if (_currentDisplay) {
+        //         _currentDisplay->setMap({});
+        //     }
+        //     _currentGame.reset();
+        //     _gameLoaders.clear();
+        //     menuGame.reset();
+        //     _currentDisplay.reset();
+        //     std::cout << "Cleanup complete" << std::endl;
+        // } catch (const std::exception& e) {
+        //     std::cerr << "Error during cleanup: " << e.what() << std::endl;
+        // } catch (...) {
+        //     std::cerr << "Unknown error during cleanup" << std::endl;
+        // }
     }
 } // namespace arcade

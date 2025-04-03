@@ -40,4 +40,16 @@ namespace arcade
     const char* NoAsciiCharToDisplayError::what() const noexcept {
         return "Error: element does not have any ascii char defined to be displayed";
     }
+
+    const char* OpenDirectoryError::what() const noexcept {
+        return "Error: unable to open dir";
+    }
+
+    const char* NoMoreFileException::what() const noexcept {
+        return "Warning: no more file in this directory";
+    }
+
+    const char* GraphicLibNotFoundError::what() const noexcept {
+        return "Error: graphic lib not found";
+    }
 } // namespace arcade

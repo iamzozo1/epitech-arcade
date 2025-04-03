@@ -21,6 +21,7 @@
 #include "../Clock.hpp"
 
 #define GAMES_PATH "./lib/games"
+#define GRAPHIC_LIBS_PATH "./lib/graphics"
 
 namespace Menu
 {

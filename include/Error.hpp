@@ -52,6 +52,21 @@ namespace arcade
             const char* what() const noexcept override;
     };
 
+    class OpenDirectoryError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
+    class NoMoreFileException : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
+    class GraphicLibNotFoundError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
 } // namespace nibbler
 
 #endif /* !ERROR_HPP_ */
