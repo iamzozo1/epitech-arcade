@@ -28,9 +28,14 @@ namespace arcade
 
         protected:
         private:
+            std::vector<arcade::Keys> handleKeys(std::vector<arcade::Keys> keys);
+
             std::vector<std::string> getDirectroyList(std::string dir) const;
             int getGameIndex(std::string str) const;
             int getGraphicLibIndex(std::string str) const;
+
+            void setNextGame();
+            void setNextGraphicLib();
 
             bool _isRunning;
             std::vector<std::string> _gamesList;

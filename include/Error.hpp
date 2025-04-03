@@ -67,6 +67,11 @@ namespace arcade
             const char* what() const noexcept override;
     };
 
+    class GameNotFoundError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
 } // namespace nibbler
 
 #endif /* !ERROR_HPP_ */

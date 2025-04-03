@@ -21,6 +21,8 @@
     #define WINDOW_HEIGHT 1080
     #define MILLISECONDS_BETWEEN_FRAMES 16 // ~60 FPS
 
+    #define LIB_NAME "arcade_opengl.so"
+
 namespace opengl
 {
     class OpenGL : public arcade::IDisplayModule
@@ -29,7 +31,7 @@ namespace opengl
         OpenGL();
         ~OpenGL() override;
 
-        const std::string getName() const override { return std::string("OpenGL"); }
+        const std::string getName() const override { return std::string(LIB_NAME); }
         void setMap(std::vector<std::shared_ptr<arcade::entity_t>> map) override { _map = map; }
 
         std::vector<arcade::Keys> pollEvents() override;

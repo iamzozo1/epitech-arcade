@@ -88,6 +88,14 @@ namespace opengl
                     keys.push_back(arcade::Keys::QUIT);
                 } else if (event.type == sf::Event::KeyPressed) {
                     switch (event.key.code) {
+                        case sf::Keyboard::N:
+                            keys.push_back(arcade::Keys::MENU);
+                            keys.push_back(arcade::Keys::RIGHT);
+                            break;
+                        case sf::Keyboard::G:
+                            keys.push_back(arcade::Keys::MENU);
+                            keys.push_back(arcade::Keys::UP);
+                            break;
                         case sf::Keyboard::Up:
                             keys.push_back(arcade::Keys::UP);
                             break;

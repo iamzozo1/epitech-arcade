@@ -51,6 +51,61 @@ namespace arcade
         return NOT_FOUND;
     }
 
+    void Core::setNextGame()
+    {
+        if (_gamesList.empty())
+            return;
+
+        int currentIndex = getGameIndex(_currentGame ? _currentGame->getName() : "");
+        if (currentIndex == NOT_FOUND)
+            throw GameNotFoundError();
+        int nextIndex = (currentIndex + 1) % _gamesList.size();
+
+        try {
+            _gameLoader = std::make_unique<DLLoader<IGameModule>>(std::string(GAMES_PATH) + std::string("/") + _gamesList[nextIndex]);
+            _currentGame = std::shared_ptr<IGameModule>(_gameLoader->getInstance("entryPoint"));
+        } catch (const std::exception& e) {
+            std::cerr << "Error loading next game: " << e.what() << std::endl;
+        }
+    }
+
+    void Core::setNextGraphicLib()
+    {
+        if (_graphicLibList.empty())
+            return;
+
+        int currentIndex = getGraphicLibIndex(_currentDisplay ? _currentDisplay->getName() : "");
+        if (currentIndex == NOT_FOUND)
+            throw GraphicLibNotFoundError();
+        int nextIndex = (currentIndex + 1) % _graphicLibList.size();
+
+        try {
+            _graphicLibLoader = std::make_unique<DLLoader<IDisplayModule>>(std::string(GRAPHIC_LIBS_PATH) + std::string("/") + _graphicLibList[nextIndex]);
+            _currentDisplay = std::shared_ptr<IDisplayModule>(_graphicLibLoader->getInstance("createDisplayInstance"));
+        } catch (const std::exception& e) {
+            std::cerr << "Error loading next graphic library: " << e.what() << " that is " << _graphicLibList[nextIndex] << std::endl;
+        }
+    }
+
+    std::vector<arcade::Keys> Core::handleKeys(std::vector<arcade::Keys> keys)
+    {
+        for (auto key : keys) {
+            if (key == arcade::Keys::QUIT) {
+                _isRunning = false;
+                break;
+            }
+        }
+        if (keys.size() > 1 && keys[0] == arcade::Keys::MENU) {
+            if (keys[1] == arcade::Keys::UP) {
+                setNextGame();
+            } else if (keys[1] == arcade::Keys::RIGHT) {
+                setNextGraphicLib();
+            }
+            keys.clear();
+        }
+        return keys;
+    }
+
     void Core::run(std::string defaultGraphLib)
     {
         _gamesList = getDirectroyList(GAMES_PATH);
@@ -71,12 +126,7 @@ namespace arcade
         while (_isRunning) {
             std::vector<arcade::Keys> keys = _currentDisplay->pollEvents();
 
-            for (auto key : keys) {
-                if (key == arcade::Keys::QUIT) {
-                    _isRunning = false;
-                    break;
-                }
-            }
+            keys = handleKeys(keys);
 
             if (_isRunning) {
                 _currentGame->update(keys);

@@ -52,4 +52,8 @@ namespace arcade
     const char* GraphicLibNotFoundError::what() const noexcept {
         return "Error: graphic lib not found";
     }
+
+    const char* GameNotFoundError::what() const noexcept {
+        return "Error: game not found";
+    }
 } // namespace arcade

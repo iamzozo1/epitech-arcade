@@ -20,6 +20,8 @@
 
     #define MILLISECONDS_BETWEEN_DISPLAY 33
 
+    #define LIB_NAME "arcade_ncurses.so"
+
 namespace ncurses
 {
     struct WindowDeleter {
@@ -34,7 +36,7 @@ namespace ncurses
         Ncurses();
         ~Ncurses();
 
-        const std::string getName() const { return std::string("Ncurses"); }
+        const std::string getName() const { return std::string(LIB_NAME); }
         void setMap(std::vector<std::shared_ptr<arcade::entity_t>> map) { _map = map; }
 
         std::vector<arcade::Keys> pollEvents();
