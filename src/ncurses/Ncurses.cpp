@@ -140,7 +140,7 @@ namespace ncurses
 } // namespace ncurses
 
 extern "C" {
-    ncurses::Ncurses* createNcursesDisplayInstance()
+    ncurses::Ncurses* entryPoint()
     {
         return new ncurses::Ncurses();
     }

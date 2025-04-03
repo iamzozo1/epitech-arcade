@@ -307,7 +307,7 @@ namespace opengl
 } // namespace opengl
 
 extern "C" {
-    arcade::IDisplayModule* createOpenGLDisplayInstance()
+    arcade::IDisplayModule* entryPoint()
     {
         return new opengl::OpenGL();
     }

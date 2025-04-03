@@ -31,8 +31,7 @@ namespace arcade
         auto menuGame = std::make_shared<Menu::Menu>();
         auto loader = std::make_unique<DLLoader<IDisplayModule>>(defaultGraphLib);
         std::unique_ptr<DLLoader<IGameModule>> gameLoader = nullptr;
-
-        std::shared_ptr<IDisplayModule> currentDisplay(loader->getInstance("createNcursesDisplayInstance"));
+        std::shared_ptr<IDisplayModule> currentDisplay(loader->getInstance("entryPoint"));
         std::shared_ptr<IGameModule> currentGame = menuGame;
         std::shared_ptr<Menu::Menu> menuReference = menuGame;
         std::vector<std::unique_ptr<DLLoader<IGameModule>>> gameLoaders;

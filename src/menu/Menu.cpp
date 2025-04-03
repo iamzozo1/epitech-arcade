@@ -18,9 +18,9 @@ namespace Menu
     const int GAME_LIST_INDENT = 1;
     const int GAME_LIST_SPACING = 1;
 
-    const int TITLE_WIDTH = 0;     // Taille du texte "ARCADE"
-    const int TITLE_HEIGHT = 1;    // Hauteur du titre (une ligne)
-    const int GAME_ITEM_HEIGHT = 1; // Hauteur d'un élément du jeu
+    const int TITLE_WIDTH = 0;
+    const int TITLE_HEIGHT = 1;
+    const int GAME_ITEM_HEIGHT = 1;
     const int MAX_GAME_ITEM_WIDTH = 2;
 
     Menu::Menu() : _selectedIndex(0), _gameSelected(false), _currentSelectedGame("")
@@ -51,11 +51,11 @@ namespace Menu
                     std::string gameName = filename;
                     size_t prefixPos = gameName.find("arcade_");
                     if (prefixPos != std::string::npos) {
-                        gameName = gameName.substr(prefixPos + 7); // Enlever "arcade_"
+                        gameName = gameName.substr(prefixPos + 7); // Enleve "arcade_"
                     }
                     size_t extPos = gameName.find(".so");
                     if (extPos != std::string::npos) {
-                        gameName = gameName.substr(0, extPos); // Enlever ".so"
+                        gameName = gameName.substr(0, extPos); // Enleve ".so"
                     }
 
                     if (!gameName.empty()) {

@@ -84,7 +84,7 @@ namespace minesweeper
 }
 
 extern "C" {
-    minesweeper::Minesweeper *createGameInstance();
+    minesweeper::Minesweeper *createMinesweeperGameInstance();
 }
 
 #endif /* !MINESWEEPER_HPP_ */
