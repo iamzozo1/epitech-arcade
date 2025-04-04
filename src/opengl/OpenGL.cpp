@@ -48,6 +48,7 @@ namespace opengl
             }
             _font.reset();
             _clock.reset();
+            _textureCache.clear();
         } catch (...) {
             std::cerr << "Exception caught during OpenGL cleanup" << std::endl;
         }
