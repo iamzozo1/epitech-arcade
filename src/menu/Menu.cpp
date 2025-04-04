@@ -12,21 +12,20 @@
 
 namespace Menu
 {
-    const int TITLE_X = 4;  // Centré au lieu de 0
+    const int TITLE_X = 4;
     const int TITLE_Y = 0;
-    const int TITLE_GAME_LIST_SPACING = 2;  // Plus d'espace sous le titre
-    const int GAME_LIST_INDENT = 2;  // Indenté au lieu de 0
-    const int GAME_LIST_SPACING = 1;  // Plus d'espace entre les jeux
+    const int TITLE_GAME_LIST_SPACING = 2;
+    const int GAME_LIST_INDENT = 2;
+    const int GAME_LIST_SPACING = 1;
 
     const int TITLE_WIDTH = 0;
     const int TITLE_HEIGHT = 1;
     const int GAME_ITEM_HEIGHT = 1;
     const int MAX_GAME_ITEM_WIDTH = 15;
     
-    // Centrer la section des bibliothèques
-    const int LIBS_TITLE_X = 16;    // Ajusté à 20 au lieu de 15
+    const int LIBS_TITLE_X = 16;
     const int LIBS_TITLE_Y = 0;
-    const int LIBS_LIST_INDENT = 15; // Réduire de 19 à 16
+    const int LIBS_LIST_INDENT = 15;
     const int LIBS_LIST_SPACING = 0; 
 
     Menu::Menu() : _selectedIndex(0), _activeSection(GAMES_SECTION), _gameSelected(false), 
@@ -244,7 +243,7 @@ namespace Menu
                 case arcade::Keys::LEFT:
                     if (_activeSection == LIBS_SECTION) {
                         _activeSection = GAMES_SECTION;
-                        _selectedIndex = 0; // Reset index when switching sections
+                        _selectedIndex = 0;
                         needGameUpdate = true;
                         needLibUpdate = true;
                     }
@@ -252,7 +251,7 @@ namespace Menu
                 case arcade::Keys::RIGHT:
                     if (_activeSection == GAMES_SECTION) {
                         _activeSection = LIBS_SECTION;
-                        _selectedIndex = 0; // Reset index when switching sections
+                        _selectedIndex = 0;
                         needGameUpdate = true;
                         needLibUpdate = true;
                     }
@@ -267,9 +266,6 @@ namespace Menu
                         _currentSelectedLib = _graphicLibFiles[_selectedIndex].path;
                     }
                     break;
-                // Supprimer le case SECONDARY_ACTION puisqu'on utilise MAIN_ACTION pour les deux
-                
-                // ... autre cas...
             }
         }
     
