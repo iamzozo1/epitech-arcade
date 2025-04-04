@@ -10,6 +10,7 @@
 
     #include <memory>
     #include <vector>
+    #include <fstream>
     #include "entity.hpp"
     #include "Error.hpp"
 
@@ -30,6 +31,10 @@
     #define ASCII_EMPTY_DISPLAY {' '}
     #define ASCII_FOOD_DISPLAY {'@'}
 
+    #define FILE_WALL '#'
+    #define FILE_FOOD '@'
+    #define FILE_EMPTY ' '
+
     #define GAME_OVER_TEXT "Game Over"
 
     #define SNAKE_HEAD_SPRITE "assets/nibbler/snake-head.png"
@@ -39,12 +44,14 @@
     #define EMPTY_SPRITE "assets/nibbler/empty.png"
     #define FOOD_SPRITE "assets/nibbler/apple.png"
 
+    #define LEVELS_PATH "assets/nibbler/levels/lvl"
+
 namespace nibbler
 {
     class Maze
     {
     public:
-        Maze(unsigned int height = DEFAULT_MAP_HEIGHT, unsigned int width = DEFAULT_MAP_WIDTH);
+        Maze();
 
         void udpatePosElement(arcade::Position &pos, std::shared_ptr<arcade::entity_t> el, bool eraseOldElement = false);
         unsigned int getMapHeight() const { return _height; };
@@ -59,14 +66,16 @@ namespace nibbler
 
         void createGameOverMap();
         bool levelIsOver() const;
-        void initMap();
+        void createNextLevel();
 
     private:
+        void initRandomMap();
         void createMapBorder(unsigned int height, unsigned int witdth);
 
         std::vector<std::shared_ptr<arcade::entity_t>> _elements;
         unsigned int _height;
         unsigned int _width;
+        unsigned int _levelNb;
         // std::unique_ptr<Snake> _snake;
     };
 

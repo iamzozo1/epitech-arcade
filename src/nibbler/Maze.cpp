@@ -94,9 +94,9 @@ namespace nibbler
         }
     }
 
-    Maze::Maze(unsigned int height, unsigned int width) : _height(height), _width(width)
+    Maze::Maze() : _height(0), _width(0), _levelNb(1)
     {
-        initMap();
+        createNextLevel();
     }
 
     void Maze::createMapBorder(unsigned int height, unsigned int width)
@@ -143,7 +143,7 @@ namespace nibbler
         return true;
     }
 
-    void Maze::initMap()
+    void Maze::initRandomMap()
     {
         int obstacleNb = std::rand() % 3;
         createMapBorder(_height, _width);
@@ -186,6 +186,47 @@ namespace nibbler
             int rotation = std::rand() % 4 * 90;
             createRotatedObstacle(x, y, rotation);
         }
+    }
+
+    void Maze::createNextLevel()
+    {
+        unsigned int width = 0;
+        unsigned int height = 0;
+
+        _elements.clear();
+        std::string filePath = LEVELS_PATH + std::to_string(_levelNb) + ".txt";
+        std::ifstream file(filePath);
+
+        if (file.is_open()) {
+            std::string line;
+            int y = 0;
+
+            while (std::getline(file, line)) {
+                for (int x = 0; x < line.size(); x++) {
+                    arcade::Position pos = {x, y};
+                    char tile = line[x];
+
+                    if (tile == FILE_WALL) {
+                        _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
+                    } else if (tile == FILE_FOOD) {
+                        _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(FOOD_SPRITE, ASCII_FOOD_DISPLAY, pos)));
+                    }
+                }
+                y++;
+            }
+            file.close();
+        } else {
+            initRandomMap();
+        }
+        for (auto el : _elements) {
+            if ((unsigned int)el->pos->x > width)
+                width = (unsigned int)el->pos->x;
+            if ((unsigned int)el->pos->y > height)
+                height = (unsigned int)el->pos->y;
+        }
+        _height = height + 1;
+        _width = width + 1;
+        _levelNb++;
     }
 
 } // namespace nibbler

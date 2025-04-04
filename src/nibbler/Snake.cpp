@@ -10,7 +10,7 @@
 
 namespace nibbler
 {
-    Snake::Snake(std::shared_ptr<Maze> map)
+    Snake::Snake(std::shared_ptr<Maze> map) : _body({}), _map({})
     {
         arcade::entity_t e = {0};
         unsigned int mapHeight = map->getMapHeight();

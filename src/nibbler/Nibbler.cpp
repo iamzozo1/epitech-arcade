@@ -54,8 +54,11 @@ namespace nibbler
             }
         }
         if (_map->levelIsOver() && _gameOver == false) {
-            _map->initMap();
+            _map->createNextLevel();
             _levelClock->restart();
+            _map->addElement(_timeEntity);
+            _map->addElement(_scoreEntity);
+            _snake = std::make_unique<Snake>(_map);
         }
         try {
             if (!keys.empty()) {

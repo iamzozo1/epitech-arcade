@@ -14,7 +14,7 @@
     #include "IGameModule.hpp"
 
     #define BLOCK_PER_SECOND 1.0
-    #define TIME_PER_LEVEL 30
+    #define TIME_PER_LEVEL 120
     #define POINTS_PER_FRUIT 10
 
 namespace nibbler
