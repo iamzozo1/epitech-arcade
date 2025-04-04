@@ -11,11 +11,13 @@
     #include <string>
     #include <memory>
     #include <vector>
+    #include <filesystem>
     #include "keys.hpp"
     #include "DLLoader.hpp"
     #include "IDisplayModule.hpp"
     #include "IGameModule.hpp"
     #include "SafeDirectoryLister.hpp"
+    #include "menu/Menu.hpp"
     #define NOT_FOUND -1
 
 namespace arcade
@@ -45,6 +47,7 @@ namespace arcade
 
             std::shared_ptr<IDisplayModule> _currentDisplay;
             std::shared_ptr<IGameModule> _currentGame;
+            std::shared_ptr<Menu::Menu> _menuGame;
     };
 
 } // namespace arcade

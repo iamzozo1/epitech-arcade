@@ -100,12 +100,22 @@ namespace arcade
                 _isRunning = false;
                 break;
             }
+            if (key == arcade::Keys::MENU) {
+                if (_menuGame) {
+                    _currentGame = _menuGame;
+                    if (_currentDisplay)
+                        _currentDisplay->setMap(_currentGame->getMap());
+                }
+                break;
+            }
         }
         if (keys.size() > 1 && keys[0] == arcade::Keys::MENU) {
             if (keys[1] == arcade::Keys::UP) {
                 setNextGraphicLib();
             } else if (keys[1] == arcade::Keys::RIGHT) {
-                setNextGame();
+                std::cout << _currentGame->getName() << std::endl;
+                if (_currentGame->getName() != "Menu")
+                    setNextGame();
             }
             keys.clear();
         }
@@ -125,7 +135,7 @@ namespace arcade
 
         _currentDisplay = std::shared_ptr<IDisplayModule>(_graphicLibLoader->getInstance("entryPoint"));
         _currentGame = menuGame;
-        std::shared_ptr<Menu::Menu> menuReference = menuGame;
+        _menuGame = menuGame;
 
         _isRunning = true;
 
@@ -137,23 +147,23 @@ namespace arcade
             if (_isRunning) {
                 _currentGame->update(keys);
                 auto mapEntities = _currentGame->getMap();
-                if (_currentGame == menuGame && menuReference->isGameSelected()) {
-                    std::string selectedGamePath = menuReference->getSelectedGamePath();
+                if (_currentGame == menuGame && _menuGame->isGameSelected()) {
+                    std::string selectedGamePath = _menuGame->getSelectedGamePath();
                     std::cout << selectedGamePath << std::endl;
                     if (!std::filesystem::exists(selectedGamePath)) {
                         std::cerr << "Error: Game file does not exist: " << selectedGamePath << std::endl;
-                        menuReference->resetGameSelection();
+                        _menuGame->resetGameSelection();
                     } else {
                         try {
                             _gameLoader = std::make_unique<DLLoader<IGameModule>>(selectedGamePath);
                             std::string entryPointName = "entryPoint";
 
                             _currentGame = std::shared_ptr<IGameModule>(_gameLoader->getInstance(entryPointName));
-                            menuReference->resetGameSelection();
+                            _menuGame->resetGameSelection();
 
                         } catch (const std::exception& e) {
                             std::cerr << "Error loading game: " << e.what() << std::endl;
-                            menuReference->resetGameSelection();
+                            _menuGame->resetGameSelection();
                         }
                     }
                 }
