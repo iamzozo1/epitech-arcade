@@ -26,7 +26,7 @@ namespace nibbler
         ~Nibbler() = default;
 
         std::vector<std::shared_ptr<arcade::entity_t>> getMap() const { return _map->getElements(); }
-        virtual std::string getName() const { return std::string("Nibbler"); };
+        virtual std::string getName() const { return std::string("arcade_nibbler.so"); };
 
         void update(std::vector<arcade::Keys> key);
 

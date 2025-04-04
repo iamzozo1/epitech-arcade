@@ -62,8 +62,12 @@ namespace arcade
         int nextIndex = (currentIndex + 1) % _gamesList.size();
 
         try {
+            _currentGame.reset();
+            if (_currentDisplay)
+                _currentDisplay->setMap({});
             _gameLoader = std::make_unique<DLLoader<IGameModule>>(std::string(GAMES_PATH) + std::string("/") + _gamesList[nextIndex]);
             _currentGame = std::shared_ptr<IGameModule>(_gameLoader->getInstance("entryPoint"));
+            _currentDisplay->setMap(_currentGame->getMap());
         } catch (const std::exception& e) {
             std::cerr << "Error loading next game: " << e.what() << std::endl;
         }
@@ -80,8 +84,10 @@ namespace arcade
         int nextIndex = (currentIndex + 1) % _graphicLibList.size();
 
         try {
+            _currentDisplay.reset();
             _graphicLibLoader = std::make_unique<DLLoader<IDisplayModule>>(std::string(GRAPHIC_LIBS_PATH) + std::string("/") + _graphicLibList[nextIndex]);
-            _currentDisplay = std::shared_ptr<IDisplayModule>(_graphicLibLoader->getInstance("createDisplayInstance"));
+            _currentDisplay = std::shared_ptr<IDisplayModule>(_graphicLibLoader->getInstance("entryPoint"));
+            _currentDisplay->setMap(_currentGame->getMap());
         } catch (const std::exception& e) {
             std::cerr << "Error loading next graphic library: " << e.what() << " that is " << _graphicLibList[nextIndex] << std::endl;
         }
@@ -97,9 +103,9 @@ namespace arcade
         }
         if (keys.size() > 1 && keys[0] == arcade::Keys::MENU) {
             if (keys[1] == arcade::Keys::UP) {
-                setNextGame();
-            } else if (keys[1] == arcade::Keys::RIGHT) {
                 setNextGraphicLib();
+            } else if (keys[1] == arcade::Keys::RIGHT) {
+                setNextGame();
             }
             keys.clear();
         }
@@ -117,7 +123,7 @@ namespace arcade
         _graphicLibLoader = std::make_unique<DLLoader<IDisplayModule>>(defaultGraphLib);
         auto menuGame = std::make_shared<Menu::Menu>();
 
-        _currentDisplay = std::shared_ptr<IDisplayModule>(_graphicLibLoader->getInstance("createNcursesDisplayInstance"));
+        _currentDisplay = std::shared_ptr<IDisplayModule>(_graphicLibLoader->getInstance("entryPoint"));
         _currentGame = menuGame;
         std::shared_ptr<Menu::Menu> menuReference = menuGame;
 
@@ -140,15 +146,8 @@ namespace arcade
                     } else {
                         try {
                             _gameLoader = std::make_unique<DLLoader<IGameModule>>(selectedGamePath);
-                            std::string entryPointName;
+                            std::string entryPointName = "entryPoint";
 
-                            if (selectedGamePath.find("nibbler") != std::string::npos) {
-                                entryPointName = "createNibblerGameInstance";
-                            } else if (selectedGamePath.find("minesweeper") != std::string::npos) {
-                                entryPointName = "createMinesweeperGameInstance";
-                            } else {
-                                entryPointName = "createGameInstance";
-                            }
                             _currentGame = std::shared_ptr<IGameModule>(_gameLoader->getInstance(entryPointName));
                             menuReference->resetGameSelection();
 
@@ -167,20 +166,5 @@ namespace arcade
                 }
             }
         }
-        // try {
-        //     std::cout << "Cleaning up resources..." << std::endl;
-        //     if (_currentDisplay) {
-        //         _currentDisplay->setMap({});
-        //     }
-        //     _currentGame.reset();
-        //     _gameLoaders.clear();
-        //     menuGame.reset();
-        //     _currentDisplay.reset();
-        //     std::cout << "Cleanup complete" << std::endl;
-        // } catch (const std::exception& e) {
-        //     std::cerr << "Error during cleanup: " << e.what() << std::endl;
-        // } catch (...) {
-        //     std::cerr << "Unknown error during cleanup" << std::endl;
-        // }
     }
 } // namespace arcade

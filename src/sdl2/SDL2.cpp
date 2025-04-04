@@ -218,15 +218,21 @@ namespace sdl
                 if (!element->assetName.empty()) {
                     SDL_Texture *texture = IMG_LoadTexture(_renderer.get(), element->assetName.c_str());
                     if (!texture) {
-                        throw SDLCreateSpriteTextureError(element->assetName);
+                        // throw SDLCreateSpriteTextureError(element->assetName);
+                        continue;
                     }
 
                     double rotation = element->rotation;
                     SDL_Point center = {rect.w / 2, rect.h / 2};
                     if (SDL_RenderCopyEx(_renderer.get(), texture, nullptr, &rect, rotation, &center, SDL_FLIP_NONE) < 0) {
-                        throw SDLRenderCopyError();
+                        // throw SDLRenderCopyError();
+                        continue;
                     }
                     SDL_DestroyTexture(texture);
+                } else {
+                    SDL_Color color = getColorFromElement(element);
+                    SDL_SetRenderDrawColor(_renderer.get(), color.r, color.g, color.b, color.a);
+                    SDL_RenderFillRect(_renderer.get(), &rect);
                 }
             }
         }
@@ -236,7 +242,7 @@ namespace sdl
 
 
 extern "C" {
-    arcade::IDisplayModule* createSDL2DisplayInstance()
+    arcade::IDisplayModule* entryPoint()
     {
         return new sdl::SDL2();
     }

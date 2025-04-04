@@ -28,6 +28,8 @@
     #define FONT_PATH "assets/fonts/Boldonse-Regular.ttf"
     #define FONT_SIZE 24
 
+    #define LIB_NAME "arcade_sdl2.so"
+
 namespace sdl
 {
     struct sdl_deleter
@@ -43,7 +45,7 @@ namespace sdl
             SDL2();
             ~SDL2();
 
-            const std::string getName() const { return std::string("SDL2"); }
+            const std::string getName() const { return std::string(LIB_NAME); }
             void setMap(std::vector<std::shared_ptr<arcade::entity_t>> map);
 
             std::vector<arcade::Keys> pollEvents();

@@ -84,7 +84,7 @@ $(LIBS_DIR):
 $(GAMES_DIR):
 	mkdir -p $(GAMES_DIR)
 
-libs: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so $(GAMES_DIR)/arcade_nibbler.so $(GAMES_DIR)/arcade_minesweeper.so
+libs: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so $(LIBS_DIR)/arcade_sdl2.so $(GAMES_DIR)/arcade_nibbler.so $(GAMES_DIR)/arcade_minesweeper.so
 
 $(LIBS_DIR)/arcade_ncurses.so: $(NCURSES_SRC)
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lncurses

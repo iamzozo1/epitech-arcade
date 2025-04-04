@@ -68,11 +68,8 @@ namespace opengl
     void OpenGL::loadFont()
     {
         _font = std::make_unique<sf::Font>();
-        if (!_font->loadFromFile("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")) {
+        if (!_font->loadFromFile("assets/fonts/Boldonse-Regular.ttf")) {
             std::cerr << "Failed to load font, trying fallback..." << std::endl;
-            if (!_font->loadFromFile("/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf")) {
-                std::cerr << "Failed to load fallback font" << std::endl;
-            }
         }
     }
 
@@ -118,15 +115,8 @@ namespace opengl
                         case sf::Keyboard::Q:
                             keys.push_back(arcade::Keys::QUIT);
                             break;
-                        // case sf::Keyboard::N:
-                        //     keys.push_back(arcade::Keys::N);
-                        //     _window->close();
-                        //     break;
-                        // case sf::Keyboard::O:
-                        //     keys.push_back(arcade::Keys::O);
-                        //     break;
-                        // case sf::Keyboard::M:
-                        //     keys.push_back(arcade::Keys::M);
+                        case sf::Keyboard::M:
+                            keys.push_back(arcade::Keys::MENU);
                             break;
                         default:
                             break;
@@ -215,6 +205,19 @@ namespace opengl
 
             _window->draw(text);
         }
+    }
+
+    void OpenGL::setMap(std::vector<std::shared_ptr<arcade::entity_t>> map)
+    {
+        if (map.empty()) {
+            std::cerr << "OpenGL::setMap: Received an empty map" << std::endl;
+            _map.clear(); // Clear the current map
+            std::cerr << "after map cleared" << std::endl;
+            return;
+        }
+
+        _map = std::move(map);
+        calculateMapBounds(); // Recalculate bounds if necessary
     }
 
     void OpenGL::calculateMapBounds()
@@ -315,7 +318,7 @@ namespace opengl
 } // namespace opengl
 
 extern "C" {
-    arcade::IDisplayModule* createOpenGLDisplayInstance()
+    arcade::IDisplayModule* entryPoint()
     {
         return new opengl::OpenGL();
     }

@@ -258,7 +258,7 @@ namespace minesweeper
         auto cursor = std::make_shared<arcade::entity_t>(arcade::initEntity("cursor", cursorAscii, cursorPos));
         cursor->color = 4;
         _entities.push_back(cursor);
-        
+
         // Add status info
         arcade::Position mineCountPos = {0, BOARD_HEIGHT + 1};
         std::string mineText = "Mines: " + std::to_string(MINE_COUNT - _flagsPlaced);
@@ -266,21 +266,21 @@ namespace minesweeper
         auto mineInfo = std::make_shared<arcade::entity_t>(arcade::initEntity("mineInfo", mineAscii, mineCountPos));
         mineInfo->text = mineText;
         _entities.push_back(mineInfo);
-        
+
         arcade::Position timePos = {0, BOARD_HEIGHT + 2};
         std::string timeText = "Time: " + std::to_string(getRemainingTime());
         std::vector<char> timeAscii = {'T'};
         auto timeInfo = std::make_shared<arcade::entity_t>(arcade::initEntity("timeInfo", timeAscii, timePos));
         timeInfo->text = timeText;
         _entities.push_back(timeInfo);
-        
+
         arcade::Position scorePos = {0, BOARD_HEIGHT + 3};
         std::string scoreText = "Score: " + std::to_string(_score);
         std::vector<char> scoreAscii = {'S'};
         auto scoreInfo = std::make_shared<arcade::entity_t>(arcade::initEntity("scoreInfo", scoreAscii, scorePos));
         scoreInfo->text = scoreText;
         _entities.push_back(scoreInfo);
-        
+
         if (_gameOver) {
             arcade::Position messagePos = {BOARD_WIDTH / 2 - 4, BOARD_HEIGHT / 2};
             std::string message = _win ? "YOU WIN!" : "GAME OVER";
@@ -319,7 +319,7 @@ namespace minesweeper
 
     std::string Minesweeper::getName() const
     {
-        return "Minesweeper";
+        return "arcade_minesweeper.so";
     }
 
     void Minesweeper::update(std::vector<arcade::Keys> keys)
@@ -356,7 +356,7 @@ namespace minesweeper
 }
 
 extern "C" {
-    minesweeper::Minesweeper *createMinesweeperGameInstance()
+    minesweeper::Minesweeper *entryPoint()
     {
         return new minesweeper::Minesweeper();
     }

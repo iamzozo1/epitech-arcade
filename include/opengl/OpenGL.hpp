@@ -32,7 +32,7 @@ namespace opengl
         ~OpenGL() override;
 
         const std::string getName() const override { return std::string(LIB_NAME); }
-        void setMap(std::vector<std::shared_ptr<arcade::entity_t>> map) override { _map = map; }
+        void setMap(std::vector<std::shared_ptr<arcade::entity_t>> map) override;
 
         std::vector<arcade::Keys> pollEvents() override;
         void display() override;

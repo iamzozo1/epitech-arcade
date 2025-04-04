@@ -10,7 +10,7 @@
 
 namespace nibbler
 {
-    Nibbler::Nibbler() : _points(0)
+    Nibbler::Nibbler() : _points(0), _gameOver(false)
     {
 
         srand((unsigned int)(time(nullptr)));
@@ -22,7 +22,7 @@ namespace nibbler
             _levelClock = std::make_unique<arcade::Clock>();
             _levelClock->start();
 
-            arcade::Position timePos = {(int)(_map->getMapWidth()  * 0.7), (int)_map->getMapHeight()};
+            arcade::Position timePos = {(int)(_map->getMapWidth()  * 0.2), (int)_map->getMapHeight() + 1};
             _timeEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, timePos));
             _timeEntity->text = std::string("Time: ") + std::to_string(TIME_PER_LEVEL);
             _map->addElement(_timeEntity);
@@ -90,6 +90,7 @@ namespace nibbler
             _points = 0;
             _map->addElement(_timeEntity);
             _map->addElement(_scoreEntity);
+            _gameOver = false;
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }
@@ -97,7 +98,7 @@ namespace nibbler
 } // namespace nibbler
 
 extern "C" {
-    nibbler::Nibbler* createNibblerGameInstance()
+    nibbler::Nibbler* entryPoint()
     {
         return new nibbler::Nibbler();
     }

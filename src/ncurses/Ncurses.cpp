@@ -28,18 +28,18 @@ namespace ncurses
     }
 
     Ncurses::~Ncurses()
-{
-    try {
-        _map.clear();
-        _window.reset();
-        if (_initialized) {
-            endwin();
-            _initialized = false;
+    {
+        try {
+            _map.clear();
+            _window.reset();
+            if (_initialized) {
+                endwin();
+                _initialized = false;
+            }
+        } catch (...) {
+            std::cerr << "Exception caught during Ncurses cleanup" << std::endl;
         }
-    } catch (...) {
-        std::cerr << "Exception caught during Ncurses cleanup" << std::endl;
     }
-}
 
     std::vector<arcade::Keys> Ncurses::pollEvents()
     {
@@ -140,7 +140,7 @@ namespace ncurses
 } // namespace ncurses
 
 extern "C" {
-    ncurses::Ncurses* createNcursesDisplayInstance()
+    ncurses::Ncurses* entryPoint()
     {
         return new ncurses::Ncurses();
     }
