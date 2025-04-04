@@ -22,12 +22,15 @@ namespace nibbler
             _levelClock = std::make_unique<arcade::Clock>();
             _levelClock->start();
 
-            arcade::Position timePos = {(int)(_map->getMapWidth()  * 0.2), (int)_map->getMapHeight() + 1};
+            // Center the status text elements
+            int centerX = _map->getMapWidth() / 2;
+
+            arcade::Position timePos = {centerX - 6, (int)_map->getMapHeight() + 1};
             _timeEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, timePos));
             _timeEntity->text = std::string("Time: ") + std::to_string(TIME_PER_LEVEL);
             _map->addElement(_timeEntity);
 
-            arcade::Position scorePos = {(int)(_map->getMapWidth()  * 0.2), (int)_map->getMapHeight()};
+            arcade::Position scorePos = {centerX + 6, (int)_map->getMapHeight() + 1};
             _scoreEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, scorePos));
             _scoreEntity->text = std::string("Score: ") + std::to_string(_points);
             _map->addElement(_scoreEntity);

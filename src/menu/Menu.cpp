@@ -51,11 +51,11 @@ namespace Menu
                     std::string gameName = filename;
                     size_t prefixPos = gameName.find("arcade_");
                     if (prefixPos != std::string::npos) {
-                        gameName = gameName.substr(prefixPos + 7); // Enleve "arcade_"
+                        gameName = gameName.substr(prefixPos + 7);
                     }
                     size_t extPos = gameName.find(".so");
                     if (extPos != std::string::npos) {
-                        gameName = gameName.substr(0, extPos); // Enleve ".so"
+                        gameName = gameName.substr(0, extPos);
                     }
 
                     if (!gameName.empty()) {
@@ -70,44 +70,41 @@ namespace Menu
 
     void Menu::updateGameList()
     {
-        _entities.erase(
-            std::remove_if(_entities.begin(), _entities.end(),
-                [](const std::shared_ptr<arcade::entity_t>& entity) {
-                    return entity->assetName.find("game_") == 0;
-                }
-            ),
-            _entities.end()
-        );
-        int gameListStartY = TITLE_Y + TITLE_HEIGHT + TITLE_GAME_LIST_SPACING;
+        _entities.clear();
+
+        int screenCenterX = 3;
+
+        int titleX = screenCenterX - (6 / 2);
+        arcade::Position titlePos = {titleX, TITLE_Y};
+        auto titleEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, titlePos));
+        titleEntity->text = "ARCADE";
+        titleEntity->color = 4;
+        _entities.push_back(titleEntity);
+
+        // Add game list items centered under title
+        int gameListStartY = TITLE_Y + TITLE_HEIGHT + 1;
 
         for (size_t i = 0; i < _gameFiles.size(); ++i) {
-            arcade::Position gamePos = {
-                GAME_LIST_INDENT,
-                gameListStartY + static_cast<int>(i * (GAME_ITEM_HEIGHT + GAME_LIST_SPACING))
-            };
-            std::vector<char> gameChars = {};
-            auto gameEntity = std::make_shared<arcade::entity_t>(
-                arcade::initEntity("game_" + std::to_string(i), gameChars, gamePos)
-            );
-
+            std::string displayText = _gameFiles[i].name;
             if (i == _selectedIndex) {
-                gameEntity->text = "> " + _gameFiles[i].name;
-                gameEntity->color = 3;
-            } else {
-                gameEntity->text = "  " + _gameFiles[i].name;
-                gameEntity->color = 7;
+                displayText = "> " + displayText + " <";
             }
-
+            
+            int gameX = screenCenterX - (displayText.length() / 2);
+            arcade::Position gamePos = {gameX, gameListStartY + static_cast<int>(i)};
+            
+            auto gameEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, gamePos));
+            gameEntity->text = displayText;
+            gameEntity->color = (i == _selectedIndex) ? 3 : 7;
             _entities.push_back(gameEntity);
         }
 
         if (_gameFiles.empty()) {
-            arcade::Position noGamesPos = {GAME_LIST_INDENT, gameListStartY};
-            std::vector<char> noGamesChars = {};
-            auto noGamesEntity = std::make_shared<arcade::entity_t>(
-                arcade::initEntity("game_none", noGamesChars, noGamesPos)
-            );
-            noGamesEntity->text = "No games found in ./lib/game directory!";
+            std::string errorMsg = "No games found in ./lib/game directory!";
+            int errorX = screenCenterX - (errorMsg.length() / 2);
+            arcade::Position noGamesPos = {errorX, gameListStartY};
+            auto noGamesEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, noGamesPos));
+            noGamesEntity->text = errorMsg;
             noGamesEntity->color = 1;
             _entities.push_back(noGamesEntity);
         }

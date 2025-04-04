@@ -18,6 +18,20 @@
 #include "../Error.hpp"
 #include "../Clock.hpp"
 
+#define MINE_SPRITE "assets/minesweeper/mine.png"
+#define FLAG_SPRITE "assets/minesweeper/flag.png"
+#define HIDDEN_SPRITE "assets/minesweeper/hidden.png"
+#define REVEALED_SPRITE "assets/minesweeper/revealed.png"
+#define EXPLODED_SPRITE "assets/minesweeper/exploded.png"
+#define NUM1_SPRITE "assets/minesweeper/num1.png"
+#define NUM2_SPRITE "assets/minesweeper/num2.png"
+#define NUM3_SPRITE "assets/minesweeper/num3.png"
+#define NUM4_SPRITE "assets/minesweeper/num4.png"
+#define NUM5_SPRITE "assets/minesweeper/num5.png"
+#define NUM6_SPRITE "assets/minesweeper/num6.png"
+#define NUM7_SPRITE "assets/minesweeper/num7.png"
+#define NUM8_SPRITE "assets/minesweeper/num8.png"
+
 namespace minesweeper
 {
     enum class CellState {
@@ -63,6 +77,8 @@ namespace minesweeper
             int _cellsRevealed;
             int _cursorX;
             int _cursorY;
+            int _explosionX;
+            int _explosionY;
             bool _firstClick;
             std::unique_ptr<arcade::Clock> _gameClock;
             std::mt19937 _rng;
