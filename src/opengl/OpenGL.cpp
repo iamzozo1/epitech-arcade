@@ -209,15 +209,8 @@ namespace opengl
 
     void OpenGL::setMap(std::vector<std::shared_ptr<arcade::entity_t>> map)
     {
-        if (map.empty()) {
-            std::cerr << "OpenGL::setMap: Received an empty map" << std::endl;
-            _map.clear(); // Clear the current map
-            std::cerr << "after map cleared" << std::endl;
-            return;
-        }
-
-        _map = std::move(map);
-        calculateMapBounds(); // Recalculate bounds if necessary
+        _map = map;
+        calculateMapBounds();
     }
 
     void OpenGL::calculateMapBounds()
