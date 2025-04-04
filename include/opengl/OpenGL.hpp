@@ -17,10 +17,7 @@
     #include "../entity.hpp"
 
     #define CELL_SIZE 32
-    #define WINDOW_WIDTH 1920
-    #define WINDOW_HEIGHT 1080
-    #define MILLISECONDS_BETWEEN_FRAMES 16 // ~60 FPS
-
+    #define MILLISECONDS_BETWEEN_FRAMES 16
     #define LIB_NAME "arcade_opengl.so"
 
 namespace opengl

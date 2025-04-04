@@ -10,15 +10,23 @@
 
 namespace opengl
 {
+    static std::unordered_map<std::string, sf::Texture> _textureCache;
+
+    static unsigned int DESKTOP_WIDTH = sf::VideoMode::getDesktopMode().width;
+    static unsigned int DESKTOP_HEIGHT = sf::VideoMode::getDesktopMode().height;
+
     OpenGL::OpenGL()
     {
+        sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
+
         _window = std::make_unique<sf::RenderWindow>(
-            sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
+            desktop,
             "Arcade - OpenGL",
-            sf::Style::Titlebar | sf::Style::Close
+            sf::Style::Fullscreen
         );
 
         _window->setFramerateLimit(60);
+        _window->setMouseCursorVisible(false);
 
         _clock = std::make_unique<arcade::Clock>();
         _clock->start();
@@ -77,7 +85,6 @@ namespace opengl
     {
         std::vector<arcade::Keys> keys;
 
-        // Close window when switching to another display
         if (_window && _window->isOpen()) {
             sf::Event event;
             while (_window->pollEvent(event)) {
@@ -227,8 +234,8 @@ namespace opengl
         if (_mapBounds.x == 0 || _mapBounds.y == 0)
             return;
 
-        float scaleX = static_cast<float>(WINDOW_WIDTH) / _mapBounds.x;
-        float scaleY = static_cast<float>(WINDOW_HEIGHT) / _mapBounds.y;
+        float scaleX = static_cast<float>(DESKTOP_WIDTH) / _mapBounds.x;
+        float scaleY = static_cast<float>(DESKTOP_HEIGHT) / _mapBounds.y;
         _cellSize = std::min(scaleX, scaleY);
 
         _cellSize = std::max(_cellSize, 10.0f);
@@ -237,12 +244,14 @@ namespace opengl
     void OpenGL::display()
     {
         if (!_window || !_window->isOpen()) {
+            sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
             _window = std::make_unique<sf::RenderWindow>(
-                sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
+                desktop,
                 "Arcade - OpenGL",
-                sf::Style::Titlebar | sf::Style::Close
+                sf::Style::Fullscreen
             );
             _window->setFramerateLimit(60);
+            _window->setMouseCursorVisible(false);
         }
 
         if (_clock->getElapsedTimeInMilliSeconds() > MILLISECONDS_BETWEEN_FRAMES) {
@@ -251,15 +260,49 @@ namespace opengl
             calculateMapBounds();
             adjustWindowScale();
 
-            float offsetX = (WINDOW_WIDTH - (_mapBounds.x * _cellSize)) / 2;
-            float offsetY = (WINDOW_HEIGHT - (_mapBounds.y * _cellSize)) / 2;
+            float offsetX = (DESKTOP_WIDTH - (_mapBounds.x * _cellSize)) / 2;
+            float offsetY = (DESKTOP_HEIGHT - (_mapBounds.y * _cellSize)) / 2;
 
             for (const auto& entity : _map) {
                 if (entity->opacity > 0) {
                     float x = offsetX + (entity->pos->x * _cellSize);
                     float y = offsetY + (entity->pos->y * _cellSize);
 
-                    // Si l'entité a uniquement du texte, ne pas dessiner de rectangle
+                    if (!entity->assetName.empty()) {
+                        if (_textureCache.find(entity->assetName) == _textureCache.end()) {
+                            sf::Texture texture;
+                            if (texture.loadFromFile(entity->assetName)) {
+                                _textureCache[entity->assetName] = texture;
+                            }
+                        }
+
+                        if (_textureCache.find(entity->assetName) != _textureCache.end()) {
+                            sf::Sprite sprite(_textureCache[entity->assetName]);
+
+                            float scaleX = _cellSize / sprite.getTextureRect().width;
+                            float scaleY = _cellSize / sprite.getTextureRect().height;
+                            sprite.setScale(scaleX, scaleY);
+
+                            if (entity->rotation != 0) {
+                                sprite.setOrigin(sprite.getTextureRect().width / 2.0f, 
+                                              sprite.getTextureRect().height / 2.0f);
+                                sprite.setPosition(x + _cellSize / 2, y + _cellSize / 2);
+                                sprite.setRotation(entity->rotation);
+                            } else {
+                                sprite.setPosition(x, y);
+                            }
+
+                            if (entity->opacity < 100) {
+                                sf::Color color = sprite.getColor();
+                                color.a = entity->opacity * 2.55f;
+                                sprite.setColor(color);
+                            }
+
+                            _window->draw(sprite);
+                            continue;
+                        }
+                    }
+
                     if (!entity->text.empty() && entity->asciiDisplay.empty()) {
                         sf::Text text;
                         text.setFont(*_font);
@@ -274,7 +317,6 @@ namespace opengl
                         );
                         _window->draw(text);
                     } else {
-                        // Sinon, dessiner le rectangle et le texte si nécessaire
                         sf::RectangleShape cell(sf::Vector2f(_cellSize - 1, _cellSize - 1));
                         cell.setPosition(x, y);
 
