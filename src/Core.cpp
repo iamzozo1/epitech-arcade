@@ -141,15 +141,16 @@ namespace arcade
 
         while (_isRunning) {
             std::vector<arcade::Keys> keys = _currentDisplay->pollEvents();
-
+    
             keys = handleKeys(keys);
-
+    
             if (_isRunning) {
                 _currentGame->update(keys);
                 auto mapEntities = _currentGame->getMap();
-                if (_currentGame == menuGame && _menuGame->isGameSelected()) {
+                
+                if (_currentGame == _menuGame && _menuGame->isGameSelected()) {
                     std::string selectedGamePath = _menuGame->getSelectedGamePath();
-                    std::cout << selectedGamePath << std::endl;
+                    std::cout << "Selected game: " << selectedGamePath << std::endl;
                     if (!std::filesystem::exists(selectedGamePath)) {
                         std::cerr << "Error: Game file does not exist: " << selectedGamePath << std::endl;
                         _menuGame->resetGameSelection();
@@ -157,17 +158,36 @@ namespace arcade
                         try {
                             _gameLoader = std::make_unique<DLLoader<IGameModule>>(selectedGamePath);
                             std::string entryPointName = "entryPoint";
-
+    
                             _currentGame = std::shared_ptr<IGameModule>(_gameLoader->getInstance(entryPointName));
                             _menuGame->resetGameSelection();
-
+    
                         } catch (const std::exception& e) {
                             std::cerr << "Error loading game: " << e.what() << std::endl;
                             _menuGame->resetGameSelection();
                         }
                     }
                 }
-
+                if (_currentGame == _menuGame && _menuGame->isGraphicLibSelected()) {
+                    std::string selectedLibPath = _menuGame->getSelectedGraphicLibPath();
+                    std::cout << "Selected graphic lib: " << selectedLibPath << std::endl;
+                    if (!std::filesystem::exists(selectedLibPath)) {
+                        std::cerr << "Error: Graphic library file does not exist: " << selectedLibPath << std::endl;
+                    } else {
+                        try {
+                            auto currentGame = _currentGame;
+                            _currentDisplay.reset();
+                            _graphicLibLoader = std::make_unique<DLLoader<IDisplayModule>>(selectedLibPath);
+                            _currentDisplay = std::shared_ptr<IDisplayModule>(_graphicLibLoader->getInstance("entryPoint"));
+                            _currentDisplay->setMap(currentGame->getMap());
+                            
+                        } catch (const std::exception& e) {
+                            std::cerr << "Error loading graphic library: " << e.what() << std::endl;
+                        }
+                    }
+                    _menuGame->resetGraphicLibSelection();
+                }
+    
                 if (_currentDisplay && !_currentGame->getMap().empty()) {
                     _currentDisplay->setMap(_currentGame->getMap());
                     _currentDisplay->display();
