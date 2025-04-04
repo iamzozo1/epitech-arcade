@@ -52,6 +52,7 @@ namespace sdl
             TTF_Quit();
             throw SDLInitFontError(false);
         }
+        setPositionRatio();
     }
 
     SDL2::~SDL2()
@@ -150,7 +151,6 @@ namespace sdl
 
         if (surfaceMessage) {
             SDL_Texture* messageTexture = SDL_CreateTextureFromSurface(_renderer.get(), surfaceMessage);
-            SDL_FreeSurface(surfaceMessage);
 
             if (!messageTexture) {
                 throw SDLCreateTextTextureError(element->text);
@@ -158,6 +158,7 @@ namespace sdl
 
             SDL_Rect messageRect = {element->pos->x * (int)_positionRatio, element->pos->y * (int)_positionRatio, surfaceMessage->w, surfaceMessage->h};
             SDL_RenderCopy(_renderer.get(), messageTexture, nullptr, &messageRect);
+            SDL_FreeSurface(surfaceMessage);
             SDL_DestroyTexture(messageTexture);
         }
     }

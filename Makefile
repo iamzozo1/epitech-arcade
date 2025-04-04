@@ -93,6 +93,7 @@ $(LIBS_DIR)/arcade_opengl.so: $(OPENGL_SRC)
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lsfml-graphics -lsfml-window -lsfml-system
 
 $(LIBS_DIR)/arcade_sdl2.so: $(SDL2_SRC)
+	export SDL_VIDEODRIVER=x11
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
 
 $(GAMES_DIR)/arcade_nibbler.so: $(NIBBLER_SRC)
