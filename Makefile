@@ -78,6 +78,12 @@ GAMES_DIR	=	lib/games
 
 all: $(LIBS_DIR) $(GAMES_DIR) $(NAME) libs
 
+core: $(NAME)
+
+games: $(GAMES_DIR)/arcade_nibbler.so $(GAMES_DIR)/arcade_minesweeper.so
+
+graphicals: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so $(LIBS_DIR)/arcade_sdl2.so
+
 $(LIBS_DIR):
 	mkdir -p $(LIBS_DIR)
 
@@ -149,7 +155,7 @@ coverage:
 	gcovr --exclude tests/
 
 .PHONY:
-	all libb clean fclean re debug coding_style tests_run coverage
+	all libb clean fclean re debug coding_style tests_run coverage core games graphicals
 
 .SILENT :
 	coding_style
