@@ -20,6 +20,14 @@ namespace Menu
     const int LIB_SECTION_X = 17;
     const int TITLE_HEIGHT = 2;
     const int ITEM_SPACING = 1;
+
+    const unsigned int COLOR_RED = 0xFF0000;
+    const unsigned int COLOR_GREEN = 0x00FF00;
+    const unsigned int COLOR_YELLOW = 0xFFFF00;
+    const unsigned int COLOR_BLUE = 0x0000FF;
+    const unsigned int COLOR_MAGENTA = 0xFF00FF;
+    const unsigned int COLOR_CYAN = 0x00FFFF;
+    const unsigned int COLOR_WHITE = 0xFFFFFF;
     
     Menu::Menu() : _selectedIndex(0), _activeSection(GAMES_SECTION), _gameSelected(false), 
            _graphicLibSelected(false), _currentSelectedGame(""), _currentSelectedLib("")
@@ -133,7 +141,7 @@ namespace Menu
         arcade::Position mainTitlePos = {titleX, TITLE_Y};
         auto mainTitleEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("main_title", {}, mainTitlePos));
         mainTitleEntity->text = mainTitle;
-        mainTitleEntity->color = 4;
+        mainTitleEntity->color = COLOR_BLUE;
         _entities.push_back(mainTitleEntity);
         
         std::string gamesTitle = "GAMES";
@@ -141,7 +149,7 @@ namespace Menu
         arcade::Position gamesTitlePos = {gamesTitleX, TITLE_Y + 2};
         auto gamesTitleEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("games_title", {}, gamesTitlePos));
         gamesTitleEntity->text = gamesTitle;
-        gamesTitleEntity->color = (_activeSection == GAMES_SECTION) ? 3 : 7;
+        gamesTitleEntity->color = (_activeSection == GAMES_SECTION) ? COLOR_YELLOW : COLOR_WHITE;
         _entities.push_back(gamesTitleEntity);
         
         std::string libsTitle = "GRAPHICS";
@@ -149,7 +157,7 @@ namespace Menu
         arcade::Position libsTitlePos = {libsTitleX, TITLE_Y + 2};
         auto libsTitleEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("libs_title", {}, libsTitlePos));
         libsTitleEntity->text = libsTitle;
-        libsTitleEntity->color = (_activeSection == LIBS_SECTION) ? 3 : 7;
+        libsTitleEntity->color = (_activeSection == LIBS_SECTION) ? COLOR_YELLOW : COLOR_WHITE;
         _entities.push_back(libsTitleEntity);
         
         const int GAME_ENTRY_SPACING = 2; 
@@ -170,7 +178,7 @@ namespace Menu
             
             auto gameEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("game_" + std::to_string(i), {}, gamePos));
             gameEntity->text = displayText;
-            gameEntity->color = (i == _selectedIndex && _activeSection == GAMES_SECTION) ? 2 : 7;
+            gameEntity->color = (i == _selectedIndex && _activeSection == GAMES_SECTION) ? COLOR_GREEN : COLOR_WHITE;
             _entities.push_back(gameEntity);
             
             std::string lowerGameName = gameName;
@@ -183,7 +191,7 @@ namespace Menu
                 
                 auto scoreEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("score_" + std::to_string(i), {}, scorePos));
                 scoreEntity->text = scoreText;
-                scoreEntity->color = 6;
+                scoreEntity->color = COLOR_CYAN;
                 _entities.push_back(scoreEntity);
             }
         }
@@ -194,7 +202,7 @@ namespace Menu
             arcade::Position noGamesPos = {errorX, gameListStartY};
             auto noGamesEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("no_games", {}, noGamesPos));
             noGamesEntity->text = errorMsg;
-            noGamesEntity->color = 1;
+            noGamesEntity->color = COLOR_RED;
             _entities.push_back(noGamesEntity);
         }
         
@@ -214,7 +222,7 @@ namespace Menu
             
             auto libEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("lib_" + std::to_string(i), {}, libPos));
             libEntity->text = displayText;
-            libEntity->color = (i == _selectedIndex && _activeSection == LIBS_SECTION) ? 2 : 7;
+            libEntity->color = (i == _selectedIndex && _activeSection == LIBS_SECTION) ? COLOR_GREEN : COLOR_WHITE;
             _entities.push_back(libEntity);
         }
         
@@ -224,7 +232,7 @@ namespace Menu
             arcade::Position noLibsPos = {errorX, libsListStartY};
             auto noLibsEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("no_libs", {}, noLibsPos));
             noLibsEntity->text = errorMsg;
-            noLibsEntity->color = 1;
+            noLibsEntity->color = COLOR_RED;
             _entities.push_back(noLibsEntity);
         }
     }
