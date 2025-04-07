@@ -17,7 +17,7 @@
     #define TIME_PER_LEVEL 120
     #define POINTS_PER_FRUIT 10
 
-    #define SCORE_FILE_PATH "src/nibbler/score/highestScore.txt"
+    #define SCORE_FILE_PATH "src/nibbler/nibbler.txt"
 
 namespace nibbler
 {
