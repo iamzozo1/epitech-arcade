@@ -151,14 +151,11 @@ namespace opengl
 
     sf::Color OpenGL::getColor(unsigned int colorCode) const
     {
-        switch (colorCode) {
-            case 0: return sf::Color::White;    // Default
-            case 1: return sf::Color::Red;      // Mines
-            case 2: return sf::Color::Blue;     // Numbers
-            case 3: return sf::Color::Yellow;   // Flags
-            case 4: return sf::Color::Green;    // Cursor
-            default: return sf::Color::White;
-        }
+        sf::Uint8 red = (colorCode >> 16) & 0xFF;
+        sf::Uint8 green = (colorCode >> 8) & 0xFF;
+        sf::Uint8 blue = colorCode & 0xFF;
+
+        return sf::Color(red, green, blue);
     }
 
     void OpenGL::renderEntity(const std::shared_ptr<arcade::entity_t>& entity)
@@ -176,19 +173,8 @@ namespace opengl
             _window->draw(text);
             return;
         }
-        char displayChar = '?';
-        if (!entity->asciiDisplay.empty()) {
-            displayChar = entity->asciiDisplay[0];
-        }
 
-        sf::Color color = sf::Color::White;
-        if (_colorMap.find(displayChar) != _colorMap.end()) {
-            color = _colorMap[displayChar];
-        }
-
-        if (entity->color > 0) {
-            color = getColor(entity->color);
-        }
+        sf::Color color = getColor(entity->color);
 
         sf::RectangleShape rect(sf::Vector2f(CELL_SIZE - 1, CELL_SIZE - 1));
         rect.setPosition(x, y);
@@ -202,10 +188,10 @@ namespace opengl
 
         _window->draw(rect);
 
-        if (displayChar != '#' && displayChar != ' ') {
+        if (!entity->asciiDisplay.empty() && entity->asciiDisplay[0] != '#' && entity->asciiDisplay[0] != ' ') {
             sf::Text text;
             text.setFont(*_font);
-            text.setString(displayChar);
+            text.setString(entity->asciiDisplay[0]);
             text.setCharacterSize(20);
             text.setFillColor(sf::Color::Black);
 

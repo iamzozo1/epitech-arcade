@@ -269,12 +269,14 @@ namespace minesweeper
 
                 if (_board[y][x].state == CellState::REVEALED) {
                     if (_board[y][x].type == CellType::MINE) {
-                        entity->color = 1;
+                        entity->color = 0xFF0000; // Red for mines
                     } else if (_board[y][x].type == CellType::NUMBER) {
-                        entity->color = 2;
+                        entity->color = 0x0000FF; // Blue for numbers
                     }
                 } else if (_board[y][x].state == CellState::FLAGGED) {
-                    entity->color = 3;
+                    entity->color = 0xFFFF00; // Yellow for flags
+                } else {
+                    entity->color = 0xC8C8C8; // Gray for hidden cells
                 }
 
                 _entities.push_back(entity);
@@ -289,7 +291,7 @@ namespace minesweeper
         }
 
         auto cursor = std::make_shared<arcade::entity_t>(arcade::initEntity(cursorAsset, cursorAscii, cursorPos));
-        cursor->color = 4;
+        cursor->color = 0x00FF00; // Green for cursor
         _entities.push_back(cursor);
 
         int centerX = BOARD_WIDTH / 2;
@@ -326,17 +328,17 @@ namespace minesweeper
             arcade::Position messagePos = {messageX, trueCenterY};
             auto messageEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, messagePos));
             messageEntity->text = message;
-            messageEntity->color = 1;
+            messageEntity->color = 0xFF0000; // Red for game over message
             _entities.push_back(messageEntity);
 
-            std::string restartMsg = "Press Enter to restart";
+            std::string restartMsg = "Press R to restart";
             int restartMsgLength = restartMsg.length();
             int restartX = trueCenterX - (restartMsgLength / 2);
 
             arcade::Position restartPos = {restartX, trueCenterY + 1};
             auto restartEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, restartPos));
             restartEntity->text = restartMsg;
-            restartEntity->color = 1;
+            restartEntity->color = 0xFF0000; // Red for restart message
             _entities.push_back(restartEntity);
         }
     }
