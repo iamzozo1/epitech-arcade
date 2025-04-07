@@ -329,7 +329,7 @@ namespace minesweeper
             messageEntity->color = 1;
             _entities.push_back(messageEntity);
 
-            std::string restartMsg = "Press Enter to restart";
+            std::string restartMsg = "Press R to restart";
             int restartMsgLength = restartMsg.length();
             int restartX = trueCenterX - (restartMsgLength / 2);
 
