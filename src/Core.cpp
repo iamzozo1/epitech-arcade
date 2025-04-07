@@ -152,7 +152,6 @@ namespace arcade
 
                 if (_currentGame == _menuGame && _menuGame->isGameSelected()) {
                     std::string selectedGamePath = _menuGame->getSelectedGamePath();
-                    std::cout << "Selected game: " << selectedGamePath << std::endl;
                     if (!std::filesystem::exists(selectedGamePath)) {
                         std::cerr << "Error: Game file does not exist: " << selectedGamePath << std::endl;
                         _menuGame->resetGameSelection();
@@ -172,7 +171,6 @@ namespace arcade
                 }
                 if (_currentGame == _menuGame && _menuGame->isGraphicLibSelected()) {
                     std::string selectedLibPath = _menuGame->getSelectedGraphicLibPath();
-                    std::cout << "Selected graphic lib: " << selectedLibPath << std::endl;
                     if (!std::filesystem::exists(selectedLibPath)) {
                         std::cerr << "Error: Graphic library file does not exist: " << selectedLibPath << std::endl;
                     } else {

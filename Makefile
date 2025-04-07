@@ -72,9 +72,11 @@ NAME	=	arcade
 
 RM	=	rm -f
 
-LIBS_DIR	=	lib/graphics
+LIB	=	lib
 
-GAMES_DIR	=	lib/games
+LIBS_DIR	=	$(LIB)/graphics
+
+GAMES_DIR	=	$(LIB)/games
 
 all: $(LIBS_DIR) $(GAMES_DIR) $(NAME) libs
 
@@ -91,6 +93,8 @@ $(GAMES_DIR):
 	mkdir -p $(GAMES_DIR)
 
 libs: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so $(LIBS_DIR)/arcade_sdl2.so $(GAMES_DIR)/arcade_nibbler.so $(GAMES_DIR)/arcade_minesweeper.so
+	cp $(LIBS_DIR)/* $(LIB)
+	cp $(GAMES_DIR)/* $(LIB)
 
 $(LIBS_DIR)/arcade_ncurses.so: $(NCURSES_SRC)
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lncurses
