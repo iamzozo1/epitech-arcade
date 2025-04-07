@@ -17,13 +17,15 @@
     #define TIME_PER_LEVEL 120
     #define POINTS_PER_FRUIT 10
 
+    #define SCORE_FILE_PATH "src/nibbler/score/highestScore.txt"
+
 namespace nibbler
 {
     class Nibbler : public arcade::IGameModule
     {
     public:
         Nibbler();
-        ~Nibbler() = default;
+        ~Nibbler();
 
         std::vector<std::shared_ptr<arcade::entity_t>> getMap() const { return _map->getElements(); }
         virtual std::string getName() const { return std::string("arcade_nibbler.so"); };
@@ -39,6 +41,12 @@ namespace nibbler
         std::unique_ptr<arcade::Clock> _levelClock;
         std::shared_ptr<arcade::entity_t> _timeEntity;
         std::shared_ptr<arcade::entity_t> _scoreEntity;
+        std::shared_ptr<arcade::entity_t> _highScoreEntity;
+
+        void setHighestScore(std::string filepath);
+        void writeHighestScore(std::string filepath) const;
+
+        int _highScore;
         unsigned int _points;
         bool _gameOver;
     };

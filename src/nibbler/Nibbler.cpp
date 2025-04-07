@@ -12,7 +12,6 @@ namespace nibbler
 {
     Nibbler::Nibbler() : _points(0), _gameOver(false)
     {
-
         srand((unsigned int)(time(nullptr)));
         try {
             _map = std::make_shared<Maze>();
@@ -22,21 +21,30 @@ namespace nibbler
             _levelClock = std::make_unique<arcade::Clock>();
             _levelClock->start();
 
-            // Center the status text elements
-            int centerX = _map->getMapWidth() / 2;
+            arcade::Position scorePos = {1, (int)_map->getMapHeight() + 1};
+            _scoreEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, scorePos));
+            _scoreEntity->text = std::string("Score: ") + std::to_string(_points);
+            _map->addElement(_scoreEntity);
 
-            arcade::Position timePos = {centerX - 6, (int)_map->getMapHeight() + 1};
+            arcade::Position hightScorePos = {1, (int)_map->getMapHeight() + 2};
+            setHighestScore(SCORE_FILE_PATH);
+            _highScoreEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, hightScorePos));
+            _highScoreEntity->text = std::string("High score: ") + std::to_string(_highScore);
+            _map->addElement(_highScoreEntity);
+
+            arcade::Position timePos = {1, (int)_map->getMapHeight() + 3};
             _timeEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, timePos));
             _timeEntity->text = std::string("Time: ") + std::to_string(TIME_PER_LEVEL);
             _map->addElement(_timeEntity);
 
-            arcade::Position scorePos = {centerX + 6, (int)_map->getMapHeight() + 1};
-            _scoreEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, scorePos));
-            _scoreEntity->text = std::string("Score: ") + std::to_string(_points);
-            _map->addElement(_scoreEntity);
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }
+    }
+
+    Nibbler::~Nibbler()
+    {
+        writeHighestScore(SCORE_FILE_PATH);
     }
 
     void Nibbler::update(std::vector<arcade::Keys> keys)
@@ -82,8 +90,11 @@ namespace nibbler
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }
-        if (_snake->getSize() > sizeBefore)
+        if (_snake->getSize() > sizeBefore) {
             _points += POINTS_PER_FRUIT;
+            if (_points > _highScore)
+                _highScore = _points;
+        }
         if (_levelClock->getElapsedTimeInMilliSeconds() > TIME_PER_LEVEL * 1000) {
             _gameOver = true;
             _map->createGameOverMap();
@@ -100,11 +111,47 @@ namespace nibbler
             _points = 0;
             _map->addElement(_timeEntity);
             _map->addElement(_scoreEntity);
+            _highScoreEntity->text = std::string("High Score: ") + std::to_string(_highScore);
+            _map->addElement(_highScoreEntity);
             _gameOver = false;
         } catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
         }
     }
+
+    void Nibbler::setHighestScore(std::string filepath)
+    {
+        std::ifstream file(filepath);
+
+        if (file.is_open()) {
+            std::string line;
+            if (std::getline(file, line)) {
+                try {
+                    _highScore = std::stoi(line);
+                } catch (const std::invalid_argument&) {
+                    _highScore = 0;
+                }
+            } else {
+                _highScore = 0;
+            }
+            file.close();
+        } else {
+            _highScore = 0;
+        }
+    }
+
+    void Nibbler::writeHighestScore(std::string filepath) const
+    {
+        std::ofstream file(filepath, std::ios::trunc);
+
+        if (!file) {
+            std::cerr << "Unable to open or create file for writing hit score" << std::endl;
+            return;
+        }
+        file << _highScore;
+        file.close();
+    }
+
 } // namespace nibbler
 
 extern "C" {
