@@ -6,6 +6,7 @@
 */
 
 #include <iostream>
+#include <fstream>
 #include <filesystem>
 #include <algorithm>
 #include "../include/menu/Menu.hpp"
@@ -14,7 +15,7 @@ namespace Menu
 {
     const int SCREEN_WIDTH = 40;
     const int TITLE_Y = 0;
-    const int SECTION_SPACING = 4;
+    const int SECTION_SPACING = 5;
     const int GAME_SECTION_X = 7;
     const int LIB_SECTION_X = 17;
     const int TITLE_HEIGHT = 2;
@@ -25,7 +26,37 @@ namespace Menu
     {
         scanAvailableGames();
         scanAvailableGraphicLibs();
+        readHighScores();
         updateEntities();
+    }
+
+    void Menu::readHighScores()
+    {
+        _highScores.clear();
+        
+        for (const auto& game : _gameFiles) {
+            std::string gameName = game.name;
+            std::transform(gameName.begin(), gameName.end(), gameName.begin(), ::tolower);
+            
+            int score = getHighScore(gameName);
+            _highScores[gameName] = score;
+        }
+    }
+
+    int Menu::getHighScore(const std::string& gameName)
+    {
+        // Update the path to look in the correct location
+        std::string filename = "src/" + gameName + "/" + gameName + ".txt";
+        std::ifstream file(filename);
+        
+        if (!file.is_open()) {
+            return 0; // Return 0 if file doesn't exist or can't be opened
+        }
+        
+        int score = 0;
+        file >> score;
+        
+        return score;
     }
 
     void Menu::scanAvailableGraphicLibs()
@@ -125,7 +156,17 @@ namespace Menu
         int gameListStartY = TITLE_Y + 4;
         
         for (size_t i = 0; i < _gameFiles.size(); ++i) {
-            std::string displayText = _gameFiles[i].name;
+            std::string gameName = _gameFiles[i].name;
+            std::string displayText = gameName;
+            
+            // Add high score if available
+            std::string lowerGameName = gameName;
+            std::transform(lowerGameName.begin(), lowerGameName.end(), lowerGameName.begin(), ::tolower);
+            
+            if (_highScores.find(lowerGameName) != _highScores.end()) {
+                displayText += "" + std::to_string(_highScores[lowerGameName]);
+            }
+            
             if (i == _selectedIndex && _activeSection == GAMES_SECTION) {
                 displayText = "> " + displayText;
             } else {

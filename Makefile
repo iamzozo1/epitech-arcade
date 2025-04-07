@@ -107,7 +107,7 @@ $(LIBS_DIR)/arcade_sdl2.so: $(SDL2_SRC)
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ $(LDLIBS)
 
 $(GAMES_DIR)/arcade_nibbler.so: $(NIBBLER_SRC)
-	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lstdc++ -ldl
 
 $(GAMES_DIR)/arcade_minesweeper.so: $(MINESWEEPER_SRC)
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
