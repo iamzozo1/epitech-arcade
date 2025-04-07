@@ -37,21 +37,22 @@ namespace opengl
     }
 
     OpenGL::~OpenGL()
-{
-    try {
-        _map.clear();
-        if (_window) {
-            if (_window->isOpen()) {
-                _window->close();
+    {
+        try {
+            _map.clear();
+            if (_window) {
+                if (_window->isOpen()) {
+                    _window->close();
+                }
+                _window.reset();
             }
-            _window.reset();
+            _font.reset();
+            _clock.reset();
+            _textureCache.clear();
+        } catch (...) {
+            std::cerr << "Exception caught during OpenGL cleanup" << std::endl;
         }
-        _font.reset();
-        _clock.reset();
-    } catch (...) {
-        std::cerr << "Exception caught during OpenGL cleanup" << std::endl;
     }
-}
 
     void OpenGL::initColorMap()
     {
@@ -234,8 +235,8 @@ namespace opengl
         if (_mapBounds.x == 0 || _mapBounds.y == 0)
             return;
 
-        float scaleX = static_cast<float>(DESKTOP_WIDTH) / _mapBounds.x;
-        float scaleY = static_cast<float>(DESKTOP_HEIGHT) / _mapBounds.y;
+        float scaleX = static_cast<float>(DESKTOP_WIDTH) / (_mapBounds.x + 1);
+        float scaleY = static_cast<float>(DESKTOP_HEIGHT) / (_mapBounds.y + 4);
         _cellSize = std::min(scaleX, scaleY);
 
         _cellSize = std::max(_cellSize, 10.0f);
@@ -261,10 +262,42 @@ namespace opengl
             adjustWindowScale();
 
             float offsetX = (DESKTOP_WIDTH - (_mapBounds.x * _cellSize)) / 2;
-            float offsetY = (DESKTOP_HEIGHT - (_mapBounds.y * _cellSize)) / 2;
+            float offsetY = (DESKTOP_HEIGHT - (_mapBounds.y * _cellSize)) / 2 - 30;
+
+            auto renderTextElement = [&](const std::shared_ptr<arcade::entity_t>& entity) {
+                sf::Text text;
+                text.setFont(*_font);
+                text.setString(entity->text);
+                sf::Color textColor = entity->color > 0 ? getColor(entity->color) : sf::Color::White;
+                text.setFillColor(textColor);
+
+                float x = offsetX + (entity->pos->x * _cellSize);
+                float y = offsetY + (entity->pos->y * _cellSize);
+                text.setCharacterSize(static_cast<unsigned int>(_cellSize * 0.7f));
+
+                bool isCenteredMessage = false;
+                if (entity->text.length() > 3) {
+                    std::string upperText = entity->text;
+                    std::transform(upperText.begin(), upperText.end(), upperText.begin(), ::toupper);
+
+                    isCenteredMessage = 
+                        upperText.find("GAME OVER") != std::string::npos ||
+                        upperText.find("YOU WIN") != std::string::npos ||
+                        upperText.find("PRESS") != std::string::npos ||
+                        upperText == "ARCADE";
+                }
+
+                if (isCenteredMessage) {
+                    sf::FloatRect bounds = text.getLocalBounds();
+                    x = offsetX + ((_mapBounds.x * _cellSize) - bounds.width) / 2;
+                }
+
+                text.setPosition(x, y);
+                _window->draw(text);
+            };
 
             for (const auto& entity : _map) {
-                if (entity->opacity > 0) {
+                if (entity->opacity > 0 && entity->text.empty()) {
                     float x = offsetX + (entity->pos->x * _cellSize);
                     float y = offsetY + (entity->pos->y * _cellSize);
 
@@ -284,8 +317,8 @@ namespace opengl
                             sprite.setScale(scaleX, scaleY);
 
                             if (entity->rotation != 0) {
-                                sprite.setOrigin(sprite.getTextureRect().width / 2.0f, 
-                                              sprite.getTextureRect().height / 2.0f);
+                                sprite.setOrigin(sprite.getTextureRect().width / 2.0f,
+                                                 sprite.getTextureRect().height / 2.0f);
                                 sprite.setPosition(x + _cellSize / 2, y + _cellSize / 2);
                                 sprite.setRotation(entity->rotation);
                             } else {
@@ -303,12 +336,23 @@ namespace opengl
                         }
                     }
 
-                    if (!entity->text.empty() && entity->asciiDisplay.empty()) {
+                    sf::RectangleShape cell(sf::Vector2f(_cellSize - 1, _cellSize - 1));
+                    cell.setPosition(x, y);
+
+                    char displayChar = entity->asciiDisplay.empty() ? '?' : entity->asciiDisplay[0];
+                    sf::Color color = _colorMap.count(displayChar) ? _colorMap[displayChar] : sf::Color::White;
+                    if (entity->color > 0)
+                        color = getColor(entity->color);
+
+                    cell.setFillColor(color);
+                    _window->draw(cell);
+
+                    if (!entity->asciiDisplay.empty() && displayChar != '#' && displayChar != ' ') {
                         sf::Text text;
                         text.setFont(*_font);
-                        text.setString(entity->text);
+                        text.setString(displayChar);
                         text.setCharacterSize(static_cast<unsigned int>(_cellSize * 0.6f));
-                        text.setFillColor(getColor(entity->color));
+                        text.setFillColor(sf::Color::Black);
 
                         sf::FloatRect bounds = text.getLocalBounds();
                         text.setPosition(
@@ -316,33 +360,13 @@ namespace opengl
                             y + (_cellSize - bounds.height) / 2 - bounds.top
                         );
                         _window->draw(text);
-                    } else {
-                        sf::RectangleShape cell(sf::Vector2f(_cellSize - 1, _cellSize - 1));
-                        cell.setPosition(x, y);
-
-                        char displayChar = entity->asciiDisplay.empty() ? '?' : entity->asciiDisplay[0];
-                        sf::Color color = _colorMap.count(displayChar) ? _colorMap[displayChar] : sf::Color::White;
-                        if (entity->color > 0)
-                            color = getColor(entity->color);
-
-                        cell.setFillColor(color);
-                        _window->draw(cell);
-
-                        if (!entity->text.empty() || (displayChar != '#' && displayChar != ' ')) {
-                            sf::Text text;
-                            text.setFont(*_font);
-                            text.setString(entity->text.empty() ? std::string(1, displayChar) : entity->text);
-                            text.setCharacterSize(static_cast<unsigned int>(_cellSize * 0.6f));
-                            text.setFillColor(entity->text.empty() ? sf::Color::Black : color);
-
-                            sf::FloatRect bounds = text.getLocalBounds();
-                            text.setPosition(
-                                x + (_cellSize - bounds.width) / 2 - bounds.left,
-                                y + (_cellSize - bounds.height) / 2 - bounds.top
-                            );
-                            _window->draw(text);
-                        }
                     }
+                }
+            }
+
+            for (const auto& entity : _map) {
+                if (entity->opacity > 0 && !entity->text.empty()) {
+                    renderTextElement(entity);
                 }
             }
 

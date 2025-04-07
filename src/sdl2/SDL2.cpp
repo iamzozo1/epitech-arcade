@@ -57,9 +57,17 @@ namespace sdl
 
     SDL2::~SDL2()
     {
-        IMG_Quit();
-        TTF_Quit();
-        SDL_Quit();
+        try {
+            _map.clear();
+            _font.reset();
+            _renderer.reset();
+            _window.reset();
+            TTF_Quit();
+            IMG_Quit();
+            SDL_Quit();
+        } catch (...) {
+            std::cerr << "Exception caught during SDL2 cleanup" << std::endl;
+        }
     }
 
     void SDL2::setMap(std::vector<std::shared_ptr<arcade::entity_t>> map)
