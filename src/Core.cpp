@@ -100,7 +100,7 @@ namespace arcade
                 _isRunning = false;
                 break;
             }
-            if (key == arcade::Keys::MENU) {
+            if (key == arcade::Keys::MENU && keys.size() == 1) {
                 if (_menuGame) {
                     _currentGame = _menuGame;
                     if (_currentDisplay)
@@ -116,6 +116,8 @@ namespace arcade
                 std::cout << _currentGame->getName() << std::endl;
                 if (_currentGame->getName() != "Menu")
                     setNextGame();
+            } else {
+                return keys;
             }
             keys.clear();
         }
@@ -141,13 +143,13 @@ namespace arcade
 
         while (_isRunning) {
             std::vector<arcade::Keys> keys = _currentDisplay->pollEvents();
-    
+
             keys = handleKeys(keys);
-    
+
             if (_isRunning) {
                 _currentGame->update(keys);
                 auto mapEntities = _currentGame->getMap();
-                
+
                 if (_currentGame == _menuGame && _menuGame->isGameSelected()) {
                     std::string selectedGamePath = _menuGame->getSelectedGamePath();
                     std::cout << "Selected game: " << selectedGamePath << std::endl;
@@ -158,10 +160,10 @@ namespace arcade
                         try {
                             _gameLoader = std::make_unique<DLLoader<IGameModule>>(selectedGamePath);
                             std::string entryPointName = "entryPoint";
-    
+
                             _currentGame = std::shared_ptr<IGameModule>(_gameLoader->getInstance(entryPointName));
                             _menuGame->resetGameSelection();
-    
+
                         } catch (const std::exception& e) {
                             std::cerr << "Error loading game: " << e.what() << std::endl;
                             _menuGame->resetGameSelection();
@@ -180,14 +182,14 @@ namespace arcade
                             _graphicLibLoader = std::make_unique<DLLoader<IDisplayModule>>(selectedLibPath);
                             _currentDisplay = std::shared_ptr<IDisplayModule>(_graphicLibLoader->getInstance("entryPoint"));
                             _currentDisplay->setMap(currentGame->getMap());
-                            
+
                         } catch (const std::exception& e) {
                             std::cerr << "Error loading graphic library: " << e.what() << std::endl;
                         }
                     }
                     _menuGame->resetGraphicLibSelection();
                 }
-    
+
                 if (_currentDisplay && !_currentGame->getMap().empty()) {
                     _currentDisplay->setMap(_currentGame->getMap());
                     _currentDisplay->display();

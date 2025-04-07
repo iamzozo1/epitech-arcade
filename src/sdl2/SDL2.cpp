@@ -114,6 +114,10 @@ namespace sdl
                             keys.push_back(arcade::Keys::MENU);
                             keys.push_back(arcade::Keys::RIGHT);
                             break;
+                        case SDLK_r:
+                            keys.push_back(arcade::Keys::MENU);
+                            keys.push_back(arcade::Keys::LEFT);
+                            break;
                         case SDLK_SPACE:
                             keys.push_back(arcade::Keys::SECONDARY_ACTION);
                             break;

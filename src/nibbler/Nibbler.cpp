@@ -56,6 +56,10 @@ namespace nibbler
                 }
             }
         }
+        if (keys.size() > 1 && keys[0] == arcade::Keys::MENU && keys[1] == arcade::Keys::LEFT) {
+            retsartGame();
+            return;
+        }
         if (_map->levelIsOver() && _gameOver == false) {
             _map->createNextLevel();
             _levelClock->restart();

@@ -59,13 +59,17 @@ namespace ncurses
             case KEY_RIGHT:
                 keys.push_back(arcade::Keys::RIGHT);
                 break;
-            case 'n':
+            case NEXT_GAME:
                 keys.push_back(arcade::Keys::MENU);
                 keys.push_back(arcade::Keys::RIGHT);
                 break;
-            case 'g':
+            case NEXT_GRAPHIC_LIB:
                 keys.push_back(arcade::Keys::MENU);
                 keys.push_back(arcade::Keys::UP);
+                break;
+            case RESTART_LEVEL:
+                keys.push_back(arcade::Keys::MENU);
+                keys.push_back(arcade::Keys::LEFT);
                 break;
             case 'q':
                 keys.push_back(arcade::Keys::QUIT);
@@ -79,7 +83,7 @@ namespace ncurses
             case '\n':
                 keys.push_back(arcade::Keys::MAIN_ACTION);
                 break;
-            case 'm':
+            case GO_TO_MENU:
                 keys.push_back(arcade::Keys::MENU);
                 break;
             case KEY_MOUSE:

@@ -101,6 +101,10 @@ namespace opengl
                             keys.push_back(arcade::Keys::MENU);
                             keys.push_back(arcade::Keys::UP);
                             break;
+                        case sf::Keyboard::R:
+                            keys.push_back(arcade::Keys::MENU);
+                            keys.push_back(arcade::Keys::LEFT);
+                            break;
                         case sf::Keyboard::Up:
                             keys.push_back(arcade::Keys::UP);
                             break;
@@ -280,7 +284,7 @@ namespace opengl
                     std::string upperText = entity->text;
                     std::transform(upperText.begin(), upperText.end(), upperText.begin(), ::toupper);
 
-                    isCenteredMessage = 
+                    isCenteredMessage =
                         upperText.find("GAME OVER") != std::string::npos ||
                         upperText.find("YOU WIN") != std::string::npos ||
                         upperText.find("PRESS") != std::string::npos ||

@@ -22,6 +22,11 @@
 
     #define LIB_NAME "arcade_ncurses.so"
 
+    #define NEXT_GAME 'n'
+    #define NEXT_GRAPHIC_LIB 'g'
+    #define RESTART_LEVEL 'r'
+    #define GO_TO_MENU 'm'
+
 namespace ncurses
 {
     struct WindowDeleter {
