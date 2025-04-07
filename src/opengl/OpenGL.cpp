@@ -31,8 +31,6 @@ namespace opengl
         _clock = std::make_unique<arcade::Clock>();
         _clock->start();
 
-        initColorMap();
-
         loadFont();
     }
 
@@ -52,26 +50,6 @@ namespace opengl
         } catch (...) {
             std::cerr << "Exception caught during OpenGL cleanup" << std::endl;
         }
-    }
-
-    void OpenGL::initColorMap()
-    {
-        _colorMap = {
-            {'#', sf::Color(100, 100, 100)},  // Hidden cell
-            {'F', sf::Color::Yellow},         // Flag
-            {'*', sf::Color::Red},            // Mine
-            {' ', sf::Color(200, 200, 200)},  // Empty cell
-            {'0', sf::Color(200, 200, 200)},  // 0 mines around (same as empty)
-            {'1', sf::Color::Blue},           // 1 mine around
-            {'2', sf::Color::Green},          // 2 mines around
-            {'3', sf::Color::Red},            // 3 mines around
-            {'4', sf::Color(75, 0, 130)},     // 4 mines around (Indigo)
-            {'5', sf::Color(128, 0, 0)},      // 5 mines around (Maroon)
-            {'6', sf::Color(0, 128, 128)},    // 6 mines around (Teal)
-            {'7', sf::Color::Black},          // 7 mines around
-            {'8', sf::Color(128, 128, 128)},  // 8 mines around (Gray)
-            {'@', sf::Color(255, 165, 0)},    // Cursor (Orange)
-        };
     }
 
     void OpenGL::loadFont()
@@ -330,9 +308,7 @@ namespace opengl
                     cell.setPosition(x, y);
 
                     char displayChar = entity->asciiDisplay.empty() ? '?' : entity->asciiDisplay[0];
-                    sf::Color color = _colorMap.count(displayChar) ? _colorMap[displayChar] : sf::Color::White;
-                    if (entity->color > 0)
-                        color = getColor(entity->color);
+                    sf::Color color = entity->color > 0 ? getColor(entity->color) : sf::Color::White;
 
                     cell.setFillColor(color);
                     _window->draw(cell);

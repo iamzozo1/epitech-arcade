@@ -32,6 +32,14 @@
 #define NUM7_SPRITE "assets/minesweeper/num7.png"
 #define NUM8_SPRITE "assets/minesweeper/num8.png"
 
+#define COLOR_RED    0xFF0000
+#define COLOR_GREEN  0x00FF00
+#define COLOR_BLUE   0x0000FF
+#define COLOR_YELLOW 0xFFFF00
+#define COLOR_CYAN   0x00FFFF
+#define COLOR_WHITE  0xFFFFFF
+#define COLOR_GRAY   0xC8C8C8
+
 namespace minesweeper
 {
     enum class CellState {
@@ -73,6 +81,7 @@ namespace minesweeper
             bool _gameOver;
             bool _win;
             int _score;
+            int _highScore;
             int _flagsPlaced;
             int _cellsRevealed;
             int _cursorX;
@@ -96,6 +105,8 @@ namespace minesweeper
             void moveCursor(arcade::Keys key);
             char getDisplayChar(const Cell &cell) const;
             int getRemainingTime() const;
+            int loadHighScore();
+            void saveHighScore();
     };
 }
 

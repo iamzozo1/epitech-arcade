@@ -6,6 +6,8 @@
 */
 
 #include <iostream>
+#include <fstream>
+#include <string>
 #include "minesweeper/Minesweeper.hpp"
 
 namespace minesweeper
@@ -15,6 +17,7 @@ namespace minesweeper
           _gameOver(false),
           _win(false),
           _score(0),
+          _highScore(loadHighScore()),
           _flagsPlaced(0),
           _cellsRevealed(0),
           _cursorX(BOARD_WIDTH / 2),
@@ -27,6 +30,36 @@ namespace minesweeper
         _gameClock = std::make_unique<arcade::Clock>();
         initializeBoard();
         updateEntities();
+    }
+
+    int Minesweeper::loadHighScore()
+    {
+        std::ifstream file("src/minesweeper/minesweeper.txt");
+        int highScore = 0;
+
+        if (file.is_open()) {
+            file >> highScore;
+            file.close();
+        } else {
+            std::cerr << "Failed to open high score file" << std::endl;
+        }
+
+        return highScore;
+    }
+
+    void Minesweeper::saveHighScore()
+    {
+        if (_score > _highScore) {
+            _highScore = _score;
+            std::ofstream file("src/minesweeper/minesweeper.txt");
+
+            if (file.is_open()) {
+                file << _highScore;
+                file.close();
+            } else {
+                std::cerr << "Failed to save high score" << std::endl;
+            }
+        }
     }
 
     void Minesweeper::initializeBoard()
@@ -200,6 +233,7 @@ namespace minesweeper
             }
         }
 
+        saveHighScore();
         _gameClock->stop();
     }
 
@@ -234,9 +268,11 @@ namespace minesweeper
     {
         _entities.clear();
 
+        int offsetX = 5;
+
         for (int y = 0; y < BOARD_HEIGHT; y++) {
             for (int x = 0; x < BOARD_WIDTH; x++) {
-                arcade::Position pos = {x, y};
+                arcade::Position pos = {x + offsetX, y};
                 char displayChar = getDisplayChar(_board[y][x]);
                 std::vector<char> ascii = {displayChar};
                 std::string assetName = "";
@@ -269,21 +305,21 @@ namespace minesweeper
 
                 if (_board[y][x].state == CellState::REVEALED) {
                     if (_board[y][x].type == CellType::MINE) {
-                        entity->color = 0xFF0000; // Red for mines
+                        entity->color = COLOR_RED;
                     } else if (_board[y][x].type == CellType::NUMBER) {
-                        entity->color = 0x0000FF; // Blue for numbers
+                        entity->color = COLOR_BLUE;
                     }
                 } else if (_board[y][x].state == CellState::FLAGGED) {
-                    entity->color = 0xFFFF00; // Yellow for flags
+                    entity->color = COLOR_YELLOW;
                 } else {
-                    entity->color = 0xC8C8C8; // Gray for hidden cells
+                    entity->color = COLOR_GRAY;
                 }
 
                 _entities.push_back(entity);
             }
         }
 
-        arcade::Position cursorPos = {_cursorX, _cursorY};
+        arcade::Position cursorPos = {_cursorX + offsetX, _cursorY};
         std::vector<char> cursorAscii = {'@'};
         std::string cursorAsset = "";
         if (_gameOver && !_win && _explosionX == _cursorX && _explosionY == _cursorY) {
@@ -291,16 +327,17 @@ namespace minesweeper
         }
 
         auto cursor = std::make_shared<arcade::entity_t>(arcade::initEntity(cursorAsset, cursorAscii, cursorPos));
-        cursor->color = 0x00FF00; // Green for cursor
+        cursor->color = COLOR_GREEN;
         _entities.push_back(cursor);
 
-        int centerX = BOARD_WIDTH / 2;
+        int centerX = BOARD_WIDTH / 2 + 5;
 
         std::string mineText = "Mines: " + std::to_string(MINE_COUNT - _flagsPlaced);
         std::string timeText = "Time: " + std::to_string(getRemainingTime());
         std::string scoreText = "Score: " + std::to_string(_score);
+        std::string highScoreText = "High Score: " + std::to_string(_highScore);
 
-        arcade::Position mineCountPos = {centerX - 12, BOARD_HEIGHT + 1};
+        arcade::Position mineCountPos = {centerX - 16, BOARD_HEIGHT + 1};
         auto mineInfo = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, mineCountPos));
         mineInfo->text = mineText;
         _entities.push_back(mineInfo);
@@ -310,15 +347,22 @@ namespace minesweeper
         timeInfo->text = timeText;
         _entities.push_back(timeInfo);
 
-        arcade::Position scorePos = {centerX + 6, BOARD_HEIGHT + 1};
+        arcade::Position scorePos = {centerX + 10, BOARD_HEIGHT + 1};
         auto scoreInfo = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, scorePos));
         scoreInfo->text = scoreText;
         _entities.push_back(scoreInfo);
 
+        int highScoreTextLength = highScoreText.length();
+        int highScoreX = centerX - (highScoreTextLength / 2) + 4;
+        arcade::Position highScorePos = {highScoreX, BOARD_HEIGHT + 3};
+        auto highScoreInfo = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, highScorePos));
+        highScoreInfo->text = highScoreText;
+        highScoreInfo->color = COLOR_CYAN;
+        _entities.push_back(highScoreInfo);
+
         if (_gameOver) {
             std::string message = _win ? "YOU WIN!" : "GAME OVER";
-
-            int trueCenterX = BOARD_WIDTH / 2;
+            int trueCenterX = centerX;  // Use the new center
             int trueCenterY = BOARD_HEIGHT / 2 - 1;
 
             int messageLength = message.length();
@@ -328,7 +372,7 @@ namespace minesweeper
             arcade::Position messagePos = {messageX, trueCenterY};
             auto messageEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, messagePos));
             messageEntity->text = message;
-            messageEntity->color = 0xFF0000; // Red for game over message
+            messageEntity->color = _win ? COLOR_GREEN : COLOR_RED;
             _entities.push_back(messageEntity);
 
             std::string restartMsg = "Press R to restart";
@@ -338,7 +382,7 @@ namespace minesweeper
             arcade::Position restartPos = {restartX, trueCenterY + 1};
             auto restartEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, restartPos));
             restartEntity->text = restartMsg;
-            restartEntity->color = 0xFF0000; // Red for restart message
+            restartEntity->color = COLOR_RED;
             _entities.push_back(restartEntity);
         }
     }
