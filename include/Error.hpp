@@ -9,6 +9,7 @@
     #define ERROR_HPP_
 
     #include <exception>
+    #include <string>
 
 namespace arcade
 {
@@ -72,6 +73,24 @@ namespace arcade
             const char* what() const noexcept override;
     };
 
-} // namespace nibbler
+    class OpenGLInitializationError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
+    class TextureLoadingError : public std::exception {
+        private:
+            std::string _message;
+        public:
+            TextureLoadingError(const std::string& assetPath);
+            const char* what() const noexcept override;
+    };
+
+    class FontLoadingError : public std::exception {
+        public:
+            const char* what() const noexcept override;
+    };
+
+} // namespace arcade
 
 #endif /* !ERROR_HPP_ */

@@ -56,4 +56,20 @@ namespace arcade
     const char* GameNotFoundError::what() const noexcept {
         return "Error: game not found";
     }
+
+    const char* OpenGLInitializationError::what() const noexcept {
+        return "Error: failed to initialize OpenGL display module";
+    }
+
+    TextureLoadingError::TextureLoadingError(const std::string& assetPath)
+        : _message("Error: failed to load texture: " + assetPath) {}
+
+    const char* TextureLoadingError::what() const noexcept {
+        return _message.c_str();
+    }
+
+    const char* FontLoadingError::what() const noexcept {
+        return "Error: failed to load font";
+    }
+
 } // namespace arcade
