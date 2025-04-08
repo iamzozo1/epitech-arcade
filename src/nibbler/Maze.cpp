@@ -209,6 +209,7 @@ namespace nibbler
                         _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(WALL_SPRITE, ASCII_WALL_DISPLAY, pos)));
                     } else if (tile == FILE_FOOD) {
                         _elements.push_back(std::make_shared<arcade::entity_t>(arcade::initEntity(FOOD_SPRITE, ASCII_FOOD_DISPLAY, pos)));
+                        _elements.back()->color = FOOD_HEX_COLOR;
                     }
                 }
                 y++;

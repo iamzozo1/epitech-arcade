@@ -19,6 +19,11 @@ namespace ncurses
         keypad(stdscr, TRUE);
         curs_set(0);
         nodelay(stdscr, TRUE);
+        start_color();
+
+        for (int i = 1; i < 8; i++) {
+            init_pair(i, i, COLOR_BLACK);
+        }
 
         mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
 
@@ -123,18 +128,71 @@ namespace ncurses
         return asciiChars[rotation / QUARTER_TURN];
     }
 
+    color_t Ncurses::getColorFromElement(std::shared_ptr<arcade::entity_t> el) const
+    {
+        unsigned int elementColor = el->color;
+        color_t color = {0};
+
+        color.r = (elementColor >> 16) & 0xFF;
+        color.g = (elementColor >> 8) & 0xFF;
+        color.b = elementColor & 0xFF;
+        color.a = el->opacity;
+        return color;
+    }
+
+    int Ncurses::rgb_to_ncurses(std::shared_ptr<arcade::entity_t> el) const
+    {
+        color_t color = getColorFromElement(el);
+
+        struct NcColor {
+            int code;
+            int r, g, b;
+        };
+        struct NcColor colors[8] = {
+            {COLOR_BLACK,   0,   0,   0},
+            {COLOR_RED,   255,   0,   0},
+            {COLOR_GREEN,   0, 255,   0},
+            {COLOR_YELLOW, 255, 255,  0},
+            {COLOR_BLUE,    0,   0, 255},
+            {COLOR_MAGENTA,255,   0, 255},
+            {COLOR_CYAN,    0, 255, 255},
+            {COLOR_WHITE, 255, 255, 255}
+        };
+
+        int min_dist = DEFAULT_MIN_DIST;
+        int best = COLOR_WHITE;
+
+        for (int i = 0; i < 8; i++) {
+            int dr = color.r - colors[i].r;
+            int dg = color.g - colors[i].g;
+            int db = color.b - colors[i].b;
+            int dist = dr*dr + dg*dg + db*db;
+
+            if (dist < min_dist) {
+                min_dist = dist;
+                best = colors[i].code;
+            }
+        }
+        return best;
+    }
+
     void Ncurses::display()
     {
+        int colorPairNb = 0;
+
         if (_clock->getElapsedTimeInMilliSeconds() > MILLISECONDS_BETWEEN_DISPLAY) {
             clear();
             for (const auto &element : _map) {
                 if (element->opacity == 0)
                     continue;
+                colorPairNb = rgb_to_ncurses(element);
+                attron(COLOR_PAIR(colorPairNb));
                 if (!element->text.empty()) {
                     mvprintw(element->pos->y, element->pos->x, "%s", element->text.c_str());
                 } else {
                     mvaddch(element->pos->y, element->pos->x, getAsciiToDisplay(element));
                 }
+                attroff(COLOR_PAIR(colorPairNb));
             }
             refresh();
             _clock->restart();

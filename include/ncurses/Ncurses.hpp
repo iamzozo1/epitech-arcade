@@ -27,8 +27,17 @@
     #define RESTART_LEVEL 'r'
     #define GO_TO_MENU 'm'
 
+    #define DEFAULT_MIN_DIST 1000000
+
 namespace ncurses
 {
+    typedef struct color_s {
+        int r;
+        int g;
+        int b;
+        int a;
+    } color_t;
+
     struct WindowDeleter {
         void operator()(WINDOW* window) const {
             if (window) delwin(window);
@@ -54,6 +63,8 @@ namespace ncurses
         bool _initialized;
 
         char getAsciiToDisplay(const std::shared_ptr<arcade::entity_t> element) const;
+        color_t getColorFromElement(std::shared_ptr<arcade::entity_t> el) const;
+        int rgb_to_ncurses(std::shared_ptr<arcade::entity_t> el) const;
     };
 } // namespace ncurses
 

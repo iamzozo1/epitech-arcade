@@ -46,6 +46,9 @@
 
     #define LEVELS_PATH "assets/nibbler/levels/lvl"
 
+    #define FOOD_HEX_COLOR 0xFF0000
+    #define SNAKE_HEX_COLOR 0x00FF00
+
 namespace nibbler
 {
     class Maze

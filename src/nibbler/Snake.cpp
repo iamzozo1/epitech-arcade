@@ -27,6 +27,7 @@ namespace nibbler
             } else {
                 e = arcade::initEntity(SNAKE_BODY_SPRITE, ASCII_BODY_DISPLAY, pos);
             }
+            e.color = SNAKE_HEX_COLOR;
             _body.push_back(std::make_shared<arcade::entity_t>(e));
         }
         _currentDirection = arcade::RIGHT;
@@ -163,6 +164,7 @@ namespace nibbler
 
         if (ateFood) {
             std::shared_ptr<arcade::entity_t> newPart = std::make_shared<arcade::entity_t>(arcade::initEntity(SNAKE_TAIL_SPRITE, ASCII_BODY_DISPLAY, tail));
+            newPart->color = SNAKE_HEX_COLOR;
             _body.back()->assetName = SNAKE_BODY_SPRITE;
             _body.push_back(newPart);
             _map->addElement(newPart);
