@@ -146,10 +146,9 @@ namespace nibbler
     void Maze::initRandomMap()
     {
         int obstacleNb = std::rand() % 3;
-        createMapBorder(_height, _width);
+        createMapBorder(DEFAULT_MAP_HEIGHT, DEFAULT_MAP_WIDTH);
         for (unsigned int i = 0; i < DEFAULT_FOOD_NUMBER; i++)
             createFood();
-
         auto createRotatedObstacle = [this](int x, int y, int rotation) {
             if (x < 2 || x > _width - 3 || y < 2 || y > _height - 3)
             return;
