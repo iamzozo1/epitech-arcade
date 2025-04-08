@@ -59,6 +59,7 @@ namespace nibbler
         std::vector<std::shared_ptr<arcade::entity_t>> getElements() const { return _elements; }
         unsigned int getElementIndex(unsigned int elementId) const;
         std::shared_ptr<arcade::entity_t> getElementAtPos(arcade::Position &pos) const;
+        unsigned int getLevel() const { return _levelNb; };
 
         void createFood();
         void addElement(std::shared_ptr<arcade::entity_t> e);

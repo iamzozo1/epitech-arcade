@@ -80,7 +80,7 @@ namespace nibbler
                 for (auto key : keys)
                     _snake->moveSnake(key);
                 _keyClock->restart();
-            } else if (_keyClock->getElapsedTimeInMilliSeconds() > (1000 / BLOCK_PER_SECOND)) {
+            } else if (_keyClock->getElapsedTimeInMilliSeconds() > (1000 / (BLOCK_PER_SECOND * std::pow(_map->getLevel(), INCREASE_PER_LEVEL)))) {
                 _snake->moveSnake(arcade::NO_KEY_PRESSED);
                 _keyClock->restart();
             }

@@ -70,8 +70,9 @@ namespace nibbler
         std::vector<arcade::Keys> randomDirectionHorizontalDefault = {arcade::UP, arcade::DOWN};
         std::vector<arcade::Keys> randomDirectionVerticalDefault = {arcade::LEFT, arcade::RIGHT};
 
-        if (defaultDirection)
+        if (defaultDirection) {
             direction = _currentDirection;
+        }
 
         std::unordered_map<arcade::Keys, std::function<arcade::Position(std::shared_ptr<arcade::entity_t>)>> getNewPosMap = {
             {arcade::UP, [](std::shared_ptr<arcade::entity_t> elem)
@@ -107,13 +108,13 @@ namespace nibbler
                 return;
             std::vector<arcade::Keys> possibleDirections;
             if (_currentDirection == arcade::RIGHT || _currentDirection == arcade::LEFT) {
-                for (auto dir : randomDirectionVerticalDefault) {
+                for (auto dir : randomDirectionHorizontalDefault) {
                     arcade::Position altPos = getNewPosMap[dir](_body.front());
                     if (_map->moveIsPossible(altPos, _body[0], true))
                         possibleDirections.push_back(dir);
                 }
             } else if (_currentDirection == arcade::UP || _currentDirection == arcade::DOWN) {
-                for (auto dir : randomDirectionHorizontalDefault) {
+                for (auto dir : randomDirectionVerticalDefault) {
                     arcade::Position altPos = getNewPosMap[dir](_body.front());
                     if (_map->moveIsPossible(altPos, _body[0], true))
                         possibleDirections.push_back(dir);

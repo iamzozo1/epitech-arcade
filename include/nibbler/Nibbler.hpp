@@ -13,7 +13,8 @@
     #include "Clock.hpp"
     #include "IGameModule.hpp"
 
-    #define BLOCK_PER_SECOND 1.0
+    #define BLOCK_PER_SECOND 1.5
+    #define INCREASE_PER_LEVEL 1.3
     #define TIME_PER_LEVEL 120
     #define POINTS_PER_FRUIT 10
 
