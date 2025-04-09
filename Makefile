@@ -52,7 +52,7 @@ CPPFLAGS	=	-I include/
 
 LDFLAGS =
 
-LDLIBS	=	-ldl -lncurses -lSDL2 -lSDL2_ttf -lSDL2_image
+LDLIBS	=	-ldl
 
 LIBNAME	=
 
@@ -104,10 +104,10 @@ $(LIBS_DIR)/arcade_opengl.so: $(OPENGL_SRC)
 
 $(LIBS_DIR)/arcade_sdl2.so: $(SDL2_SRC)
 	export SDL_VIDEODRIVER=x11
-	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ $(LDLIBS)
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lSDL2 -lSDL2_ttf -lSDL2_image
 
 $(GAMES_DIR)/arcade_nibbler.so: $(NIBBLER_SRC)
-	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^ -lstdc++ -ldl
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
 
 $(GAMES_DIR)/arcade_minesweeper.so: $(MINESWEEPER_SRC)
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^

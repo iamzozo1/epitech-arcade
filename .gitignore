@@ -6,3 +6,4 @@ nibbler
 ncurses
 .vscode
 *.so
+external_libs
