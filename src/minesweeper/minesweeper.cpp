@@ -8,6 +8,12 @@
 #include <iostream>
 #include "minesweeper/Minesweeper.hpp"
 
+#define COLOR_RED 0xFF0000
+#define COLOR_BLUE 0x0000FF
+#define COLOR_YELLOW 0xFFFF00
+#define COLOR_GRAY 0xC8C8C8
+#define COLOR_GREEN 0x00FF00
+
 namespace minesweeper
 {
     Minesweeper::Minesweeper()
@@ -269,14 +275,14 @@ namespace minesweeper
 
                 if (_board[y][x].state == CellState::REVEALED) {
                     if (_board[y][x].type == CellType::MINE) {
-                        entity->color = 0xFF0000; // Red for mines
+                        entity->color = COLOR_RED;
                     } else if (_board[y][x].type == CellType::NUMBER) {
-                        entity->color = 0x0000FF; // Blue for numbers
+                        entity->color = COLOR_BLUE;
                     }
                 } else if (_board[y][x].state == CellState::FLAGGED) {
-                    entity->color = 0xFFFF00; // Yellow for flags
+                    entity->color = COLOR_YELLOW;
                 } else {
-                    entity->color = 0xC8C8C8; // Gray for hidden cells
+                    entity->color = COLOR_GRAY;
                 }
 
                 _entities.push_back(entity);
@@ -291,7 +297,7 @@ namespace minesweeper
         }
 
         auto cursor = std::make_shared<arcade::entity_t>(arcade::initEntity(cursorAsset, cursorAscii, cursorPos));
-        cursor->color = 0x00FF00; // Green for cursor
+        cursor->color = COLOR_GREEN;
         _entities.push_back(cursor);
 
         int centerX = BOARD_WIDTH / 2;
@@ -328,7 +334,7 @@ namespace minesweeper
             arcade::Position messagePos = {messageX, trueCenterY};
             auto messageEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, messagePos));
             messageEntity->text = message;
-            messageEntity->color = 0xFF0000; // Red for game over message
+            messageEntity->color = COLOR_RED;
             _entities.push_back(messageEntity);
 
             std::string restartMsg = "Press R to restart";
@@ -338,7 +344,7 @@ namespace minesweeper
             arcade::Position restartPos = {restartX, trueCenterY + 1};
             auto restartEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("", {}, restartPos));
             restartEntity->text = restartMsg;
-            restartEntity->color = 0xFF0000; // Red for restart message
+            restartEntity->color = COLOR_RED;
             _entities.push_back(restartEntity);
         }
     }
