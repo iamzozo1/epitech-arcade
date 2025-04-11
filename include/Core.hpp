@@ -24,30 +24,28 @@ namespace arcade
 {
     class Core {
         public:
-            Core() : _isRunning(false), _gameLoader(nullptr), _graphicLibLoader(nullptr), _currentDisplay(nullptr), _currentGame(nullptr) {};
+            Core() = default;
             ~Core();
             void run(std::string defaultGraphLib);
 
-        protected:
         private:
+            void loadMenuGame();
+            std::vector<std::string> getDirectroyList(std::string dirpath) const;
             std::vector<arcade::Keys> handleKeys(std::vector<arcade::Keys> keys);
-
-            std::vector<std::string> getDirectroyList(std::string dir) const;
-            int getGameIndex(std::string str) const;
-            int getGraphicLibIndex(std::string str) const;
-
+            int getGameIndex(std::string gameName) const;
+            int getGraphicLibIndex(std::string graphicLibName) const;
             void setNextGame();
             void setNextGraphicLib();
 
-            bool _isRunning;
-            std::vector<std::string> _gamesList;
-            std::vector<std::string> _graphicLibList;
-            std::unique_ptr<DLLoader<IDisplayModule>> _graphicLibLoader;
-            std::unique_ptr<DLLoader<IGameModule>> _gameLoader;
-
             std::shared_ptr<IDisplayModule> _currentDisplay;
             std::shared_ptr<IGameModule> _currentGame;
-            std::shared_ptr<Menu::Menu> _menuGame;
+            std::shared_ptr<IGameModule> _menuGame;
+            std::unique_ptr<DLLoader<IGameModule>> _gameLoader;
+            std::unique_ptr<DLLoader<IGameModule>> _menuLoader;
+            std::unique_ptr<DLLoader<IDisplayModule>> _graphicLibLoader;
+            std::vector<std::string> _gamesList;
+            std::vector<std::string> _graphicLibList;
+            bool _isRunning = false;
     };
 
 } // namespace arcade

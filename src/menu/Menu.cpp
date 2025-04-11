@@ -111,7 +111,7 @@ namespace Menu
         for (const auto& entry : std::filesystem::directory_iterator(GAMES_PATH)) {
             if (entry.is_regular_file()) {
                 std::string filename = entry.path().filename().string();
-                if (filename.size() > 3 && filename.substr(filename.size() - 3) == ".so") {
+                if (filename.size() > 3 && filename.substr(filename.size() - 3) == ".so" && filename != "arcade_menu.so") {
                     std::string gameName = filename;
                     size_t prefixPos = gameName.find("arcade_");
                     if (prefixPos != std::string::npos) {
@@ -135,7 +135,7 @@ namespace Menu
     void Menu::updateEntities()
     {
         _entities.clear();
-        
+
         std::string mainTitle = "ARCADE";
         int titleX = SCREEN_WIDTH / 2 - mainTitle.length() / 2;
         arcade::Position mainTitlePos = {titleX, TITLE_Y};
@@ -143,7 +143,7 @@ namespace Menu
         mainTitleEntity->text = mainTitle;
         mainTitleEntity->color = COLOR_BLUE;
         _entities.push_back(mainTitleEntity);
-        
+
         std::string gamesTitle = "GAMES";
         int gamesTitleX = GAME_SECTION_X - gamesTitle.length() / 2;
         arcade::Position gamesTitlePos = {gamesTitleX, TITLE_Y + 2};
@@ -151,7 +151,7 @@ namespace Menu
         gamesTitleEntity->text = gamesTitle;
         gamesTitleEntity->color = (_activeSection == GAMES_SECTION) ? COLOR_YELLOW : COLOR_WHITE;
         _entities.push_back(gamesTitleEntity);
-        
+
         std::string libsTitle = "GRAPHICS";
         int libsTitleX = LIB_SECTION_X - libsTitle.length() / 2;
         arcade::Position libsTitlePos = {libsTitleX, TITLE_Y + 2};
@@ -159,43 +159,43 @@ namespace Menu
         libsTitleEntity->text = libsTitle;
         libsTitleEntity->color = (_activeSection == LIBS_SECTION) ? COLOR_YELLOW : COLOR_WHITE;
         _entities.push_back(libsTitleEntity);
-        
+
         const int GAME_ENTRY_SPACING = 2; 
         int gameListStartY = TITLE_Y + 4;
-        
+
         for (size_t i = 0; i < _gameFiles.size(); ++i) {
             std::string gameName = _gameFiles[i].name;
             std::string displayText = gameName;
-            
+
             if (i == _selectedIndex && _activeSection == GAMES_SECTION) {
                 displayText = "> " + displayText;
             } else {
                 displayText = "  " + displayText;
             }
-            
+
             int gameX = GAME_SECTION_X - displayText.length() / 2;
             arcade::Position gamePos = {gameX, gameListStartY + static_cast<int>(i * GAME_ENTRY_SPACING)};
-            
+
             auto gameEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("game_" + std::to_string(i), {}, gamePos));
             gameEntity->text = displayText;
             gameEntity->color = (i == _selectedIndex && _activeSection == GAMES_SECTION) ? COLOR_GREEN : COLOR_WHITE;
             _entities.push_back(gameEntity);
-            
+
             std::string lowerGameName = gameName;
             std::transform(lowerGameName.begin(), lowerGameName.end(), lowerGameName.begin(), ::tolower);
-            
+
             if (_highScores.find(lowerGameName) != _highScores.end()) {
                 std::string scoreText = "HS: " + std::to_string(_highScores[lowerGameName]);
                 int scoreX = GAME_SECTION_X - scoreText.length() / 2;
                 arcade::Position scorePos = {scoreX, gameListStartY + static_cast<int>(i * GAME_ENTRY_SPACING) + 1};
-                
+
                 auto scoreEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("score_" + std::to_string(i), {}, scorePos));
                 scoreEntity->text = scoreText;
                 scoreEntity->color = COLOR_CYAN;
                 _entities.push_back(scoreEntity);
             }
         }
-        
+
         if (_gameFiles.empty()) {
             std::string errorMsg = "No games found!";
             int errorX = GAME_SECTION_X - errorMsg.length() / 2;
@@ -205,27 +205,27 @@ namespace Menu
             noGamesEntity->color = COLOR_RED;
             _entities.push_back(noGamesEntity);
         }
-        
+
         int libsListStartY = TITLE_Y + 4;
-        
+
         for (size_t i = 0; i < _graphicLibFiles.size(); ++i) {
             std::string displayText = _graphicLibFiles[i].name;
-            
+
             if (i == _selectedIndex && _activeSection == LIBS_SECTION) {
                 displayText = "> " + displayText;
             } else {
                 displayText = "  " + displayText;
             }
-            
+
             int libX = LIB_SECTION_X - displayText.length() / 2;
             arcade::Position libPos = {libX, libsListStartY + static_cast<int>(i * GAME_ENTRY_SPACING)};
-            
+
             auto libEntity = std::make_shared<arcade::entity_t>(arcade::initEntity("lib_" + std::to_string(i), {}, libPos));
             libEntity->text = displayText;
             libEntity->color = (i == _selectedIndex && _activeSection == LIBS_SECTION) ? COLOR_GREEN : COLOR_WHITE;
             _entities.push_back(libEntity);
         }
-        
+
         if (_graphicLibFiles.empty()) {
             std::string errorMsg = "No graphics libraries found!";
             int errorX = LIB_SECTION_X - errorMsg.length() / 2;
@@ -250,7 +250,7 @@ namespace Menu
     void Menu::update(std::vector<arcade::Keys> keys)
     {
         bool needUpdate = false;
-    
+
         for (auto key : keys) {
             switch (key) {
                 case arcade::Keys::UP:
@@ -296,7 +296,7 @@ namespace Menu
                     break;
             }
         }
-    
+
         if (needUpdate) {
             updateEntities();
         }

@@ -24,10 +24,11 @@ NIBBLER_SRC	=	src/nibbler/Nibbler.cpp	\
 MINESWEEPER_SRC	=	src/minesweeper/minesweeper.cpp	\
 					src/entity.cpp	\
 
+MENU_SRC = src/menu/Menu.cpp \
+           src/entity.cpp \
 
 NCURSES_SRC	=	src/ncurses/Ncurses.cpp	\
 				src/Error.cpp	\
-
 
 OPENGL_SRC	=	src/entity.cpp	\
 				src/Error.cpp	\
@@ -82,7 +83,7 @@ all: $(LIBS_DIR) $(GAMES_DIR) $(NAME) libs
 
 core: $(NAME)
 
-games: $(GAMES_DIR)/arcade_nibbler.so $(GAMES_DIR)/arcade_minesweeper.so
+games: $(GAMES_DIR)/arcade_nibbler.so $(GAMES_DIR)/arcade_minesweeper.so $(GAMES_DIR)/arcade_menu.so
 
 graphicals: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so $(LIBS_DIR)/arcade_sdl2.so
 
@@ -92,7 +93,7 @@ $(LIBS_DIR):
 $(GAMES_DIR):
 	mkdir -p $(GAMES_DIR)
 
-libs: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so $(LIBS_DIR)/arcade_sdl2.so $(GAMES_DIR)/arcade_nibbler.so $(GAMES_DIR)/arcade_minesweeper.so
+libs: $(LIBS_DIR)/arcade_ncurses.so $(LIBS_DIR)/arcade_opengl.so $(LIBS_DIR)/arcade_sdl2.so $(GAMES_DIR)/arcade_nibbler.so $(GAMES_DIR)/arcade_minesweeper.so $(GAMES_DIR)/arcade_menu.so
 	cp $(LIBS_DIR)/* $(LIB)
 	cp $(GAMES_DIR)/* $(LIB)
 
@@ -110,6 +111,9 @@ $(GAMES_DIR)/arcade_nibbler.so: $(NIBBLER_SRC)
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
 
 $(GAMES_DIR)/arcade_minesweeper.so: $(MINESWEEPER_SRC)
+	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
+
+$(GAMES_DIR)/arcade_menu.so: $(MENU_SRC)
 	$(CC) -shared -fPIC $(CPPFLAGS) -o $@ $^
 
 $(NAME):	$(OBJ)
