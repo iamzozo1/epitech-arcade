@@ -24,7 +24,7 @@ namespace arcade
 {
     class Core {
         public:
-            Core() : _isRunning(false), _gameLoader(nullptr), _graphicLibLoader(nullptr), _currentDisplay(nullptr), _currentGame(nullptr) {};
+            Core();
             ~Core();
             void run(std::string defaultGraphLib);
 

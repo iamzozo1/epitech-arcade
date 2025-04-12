@@ -13,6 +13,22 @@
 
 namespace arcade
 {
+    /**
+     * @brief Constructs a Core object.
+     *
+     * The constructor initializes the Core class, setting up the necessary data structures
+     * and variables required for managing games and graphic libraries. It prepares the
+     * environment for loading and switching between games and graphic libraries.
+     */
+    Core::Core() : _isRunning(false), _gameLoader(nullptr), _graphicLibLoader(nullptr), _currentDisplay(nullptr), _currentGame(nullptr) {}
+
+    /**
+     * @brief Destroys the Core object.
+     *
+     * The destructor ensures proper cleanup of resources, including unloading any
+     * dynamically loaded games or graphic libraries. It releases memory and handles
+     * any necessary teardown operations to avoid resource leaks.
+     */
     Core::~Core() {}
 
     std::vector<std::string> Core::getDirectroyList(std::string dirpath) const
@@ -124,6 +140,25 @@ namespace arcade
         return keys;
     }
 
+    /**
+     * @brief Main execution loop for the Core class.
+     *
+     * This function initializes the list of available games and graphic libraries by scanning their respective directories.
+     * It then loads the default graphic library and sets up the menu as the initial game.
+     * The function enters a loop that continues running as long as `_isRunning` is true.
+     *
+     * Within the loop:
+     * - It polls events from the current display module.
+     * - Handles the input keys using the `handleKeys` function.
+     * - Updates the current game state based on the input keys.
+     * - Retrieves and processes the map entities from the current game.
+     * - If the menu game is active and a game is selected, it validates the selected game's file path.
+     *
+     * If the selected game file does not exist, an error is logged, and the game selection is reset.
+     *
+     * @param defaultGraphLib The path to the default graphic library to load.
+     * @throws GraphicLibNotFoundError If the specified graphic library is not found.
+     */
     void Core::run(std::string defaultGraphLib)
     {
         _gamesList = getDirectroyList(GAMES_PATH);
