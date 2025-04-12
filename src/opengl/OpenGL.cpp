@@ -20,7 +20,7 @@ namespace opengl
     {
         try {
             sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
-            
+
             _window = std::make_unique<sf::RenderWindow>(
                 desktop,
                 "Arcade - OpenGL",
@@ -61,8 +61,10 @@ namespace opengl
             _font.reset();
             _clock.reset();
             _textureCache.clear();
+        } catch (const std::exception& e) {
+            std::cerr << "Exception caught during OpenGL cleanup: " << e.what() << std::endl;
         } catch (...) {
-            std::cerr << "Exception caught during OpenGL cleanup" << std::endl;
+            std::cerr << "Unknown exception caught during OpenGL cleanup" << std::endl;
         }
     }
 

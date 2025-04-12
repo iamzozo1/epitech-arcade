@@ -37,12 +37,16 @@ namespace ncurses
         try {
             _map.clear();
             _window.reset();
+            _clock.reset();
+            
             if (_initialized) {
                 endwin();
                 _initialized = false;
             }
+        } catch (const std::exception& e) {
+            std::cerr << "Exception caught during Ncurses cleanup: " << e.what() << std::endl;
         } catch (...) {
-            std::cerr << "Exception caught during Ncurses cleanup" << std::endl;
+            std::cerr << "Unknown exception caught during Ncurses cleanup" << std::endl;
         }
     }
 

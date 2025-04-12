@@ -97,6 +97,12 @@ namespace arcade
     {
         for (auto key : keys) {
             if (key == arcade::Keys::QUIT) {
+                _currentGame.reset();
+                _menuGame.reset();
+                _currentDisplay.reset();
+                _gameLoader.reset();
+                _menuLoader.reset();
+                _graphicLibLoader.reset();
                 _isRunning = false;
                 break;
             }
