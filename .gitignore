@@ -7,3 +7,4 @@ ncurses
 .vscode
 *.so
 external_libs
+docs/doxygen

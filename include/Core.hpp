@@ -24,7 +24,7 @@ namespace arcade
 {
     class Core {
         public:
-            Core() = default;
+            Core();
             ~Core();
             void run(std::string defaultGraphLib);
 
