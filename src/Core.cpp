@@ -172,36 +172,6 @@ namespace arcade
         }
     }
 
-    void Core::loadMenuGame()
-    {
-        try {
-            std::string menuPath = "";
-            for (const auto& game : _gamesList) {
-                if (game.find("menu") != std::string::npos) {
-                    menuPath = std::string(GAMES_PATH) + std::string("/") + game;
-                    break;
-                }
-            }
-
-            if (menuPath.empty()) {
-                std::cerr << "Menu game not found in games directory" << std::endl;
-                return;
-            }
-
-            _menuLoader = std::make_unique<DLLoader<IGameModule>>(menuPath);
-            _menuGame = std::shared_ptr<IGameModule>(_menuLoader->getInstance("entryPoint"));
-
-            if (_menuGame) {
-                _currentGame = _menuGame;
-                if (_currentDisplay) {
-                    _currentDisplay->setMap(_currentGame->getMap());
-                }
-            }
-        } catch (const std::exception& e) {
-            std::cerr << "Error loading menu game: " << e.what() << std::endl;
-        }
-    }
-
     /**
      * @brief Main execution loop for the Core class.
      *
